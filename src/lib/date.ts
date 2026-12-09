@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/config';
 import type { WeekDay } from '@/types';
 
 const WEEKDAYS: WeekDay[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -23,4 +24,13 @@ export function toISO(d: Date): string {
 export function weekdayOf(date: string): WeekDay {
   const jsDay = new Date(`${date}T00:00:00`).getDay(); // 0 = Sunday
   return WEEKDAYS[jsDay] ?? 'sun';
+}
+
+/** Locale-aware short date ("19 Jan" / "১৯ জানু"). Pinned to UTC so SSR and client agree. */
+export function formatDate(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${iso}T00:00:00Z`));
 }

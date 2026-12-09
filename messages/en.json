@@ -33,8 +33,8 @@
   },
   "home": {
     "hero": {
-      "title": "Find the right doctor for your problem",
-      "subtitle": "Describe what you are feeling — we suggest which specialist you need and help you book a confirmed serial.",
+      "title": "Doctor appointments, made simple",
+      "subtitle": "Describe your problem or browse verified doctors — we guide you to the right specialist and confirm your serial by SMS.",
       "placeholder": "Describe your problem, e.g. chest pain for 2 days…",
       "search": "Get Suggestion",
       "popularLabel": "Popular:",
@@ -42,31 +42,60 @@
       "emergencyDesc": "Please go to the nearest hospital now or call 999. Do not wait for an online appointment.",
       "call999": "Call 999"
     },
+    "stats": {
+      "doctors": "Verified Doctors",
+      "specialities": "Specialisations",
+      "waiting": "Avg. waiting time",
+      "rating": "Users gave 5-star rating",
+      "waitingValue": "10 min",
+      "ratingValue": "95%"
+    },
     "how": {
-      "title": "How it works",
-      "subtitle": "Three simple steps from problem to confirmed appointment",
-      "step1Title": "Describe your problem",
-      "step1Desc": "Type your symptoms in Bangla or English — no medical terms needed.",
-      "step2Title": "Get a specialist suggestion",
-      "step2Desc": "We suggest which type of specialist you should see. Guidance only — never a diagnosis.",
-      "step3Title": "Book and get your serial",
-      "step3Desc": "Request an appointment; our team confirms it and sends your serial number by SMS/WhatsApp."
+      "title": "How It Works",
+      "subtitle": "Get quality healthcare in just 3 simple steps",
+      "step1Title": "Search Doctor",
+      "step1Desc": "Browse our list of BMDC-verified doctors by specialty, location, or availability.",
+      "step2Title": "Book Appointment",
+      "step2Desc": "Choose a convenient time slot and confirm your booking instantly online.",
+      "step3Title": "Get Treatment",
+      "step3Desc": "Visit your doctor at the scheduled time and receive expert medical care."
     },
     "specialities": {
-      "title": "Popular specialities",
-      "subtitle": "Browse doctors by the type of care you need",
+      "title": "Top Specialisations",
+      "subtitle": "Consult with our highly experienced doctors",
+      "viewAll": "View all doctors"
+    },
+    "doctors": {
+      "title": "Active Doctors",
+      "subtitle": "Book appointments with top verified doctors available for you.",
       "viewAll": "View all doctors"
     },
     "trust": {
-      "title": "Why PrimeDoctors",
-      "item1Title": "Verified doctors",
-      "item1Desc": "Every doctor is checked with a valid BMDC registration number.",
-      "item2Title": "Confirmed serial, by SMS",
-      "item2Desc": "Your appointment is confirmed by our team and the serial reaches you by SMS/WhatsApp.",
-      "item3Title": "Full Bangla support",
-      "item3Desc": "Describe your problem in Bangla and book in Bangla — the whole site speaks your language."
+      "title": "Healthcare You Can Trust",
+      "subtitle": "We are committed to providing the best healthcare experience",
+      "item1Title": "Verified Doctors",
+      "item1Desc": "All our doctors are BMDC verified with proven expertise and experience.",
+      "item2Title": "Quick Appointments",
+      "item2Desc": "Book appointments instantly with average waiting time under 10 minutes.",
+      "item3Title": "Best Quality Care",
+      "item3Desc": "We uphold the highest standard of medical care for every patient.",
+      "item4Title": "24/7 Support",
+      "item4Desc": "Round-the-clock medical support and online consultation available anytime.",
+      "item5Title": "Secure Payments",
+      "item5Desc": "All transactions secured with industry-standard encryption technology.",
+      "item6Title": "Trusted Community",
+      "item6Desc": "Trusted by thousands of patients across Bangladesh for quality healthcare."
     },
     "disclaimer": "Guidance only — this is not a diagnosis or medicine advice."
+  },
+  "doctorCard": {
+    "verified": "BMDC Verified",
+    "experience": "{years}+ years experience",
+    "fee": "Consultation fee",
+    "availableToday": "Available today",
+    "nextAvailable": "Next available {date}",
+    "modePhysical": "In-person",
+    "modeOnline": "Online"
   },
   "placeholder": {
     "title": "Coming in the next phase",

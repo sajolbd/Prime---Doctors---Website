@@ -32,8 +32,41 @@
     "rights": "All rights reserved."
   },
   "home": {
-    "comingSoonTitle": "Home page arrives in Phase 2",
-    "comingSoonDesc": "Problem search, symptom chips, how-it-works steps and the specialities grid are the next build phase."
+    "hero": {
+      "title": "Find the right doctor for your problem",
+      "subtitle": "Describe what you are feeling — we suggest which specialist you need and help you book a confirmed serial.",
+      "placeholder": "Describe your problem, e.g. chest pain for 2 days…",
+      "search": "Get Suggestion",
+      "popularLabel": "Popular:",
+      "emergencyTitle": "This may be an emergency",
+      "emergencyDesc": "Please go to the nearest hospital now or call 999. Do not wait for an online appointment.",
+      "call999": "Call 999"
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "Three simple steps from problem to confirmed appointment",
+      "step1Title": "Describe your problem",
+      "step1Desc": "Type your symptoms in Bangla or English — no medical terms needed.",
+      "step2Title": "Get a specialist suggestion",
+      "step2Desc": "We suggest which type of specialist you should see. Guidance only — never a diagnosis.",
+      "step3Title": "Book and get your serial",
+      "step3Desc": "Request an appointment; our team confirms it and sends your serial number by SMS/WhatsApp."
+    },
+    "specialities": {
+      "title": "Popular specialities",
+      "subtitle": "Browse doctors by the type of care you need",
+      "viewAll": "View all doctors"
+    },
+    "trust": {
+      "title": "Why PrimeDoctors",
+      "item1Title": "Verified doctors",
+      "item1Desc": "Every doctor is checked with a valid BMDC registration number.",
+      "item2Title": "Confirmed serial, by SMS",
+      "item2Desc": "Your appointment is confirmed by our team and the serial reaches you by SMS/WhatsApp.",
+      "item3Title": "Full Bangla support",
+      "item3Desc": "Describe your problem in Bangla and book in Bangla — the whole site speaks your language."
+    },
+    "disclaimer": "Guidance only — this is not a diagnosis or medicine advice."
   },
   "placeholder": {
     "title": "Coming in the next phase",

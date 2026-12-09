@@ -49,6 +49,15 @@ messages/          # en.json / bn.json — ALL user-visible strings live here
 - Bangla mode: Hind Siliguri font, 1.7 line-height, Bangla numerals via `src/lib/digits.ts`.
 - Dark mode: next-themes (light/dark/system), tokens in `src/app/globals.css`.
 
+## Fonts (self-hosted)
+
+`next/font/local` serves Hind Siliguri (300–700) and Inter Variable from `src/fonts/` —
+no Google Fonts network dependency at build or runtime. The `vendor-chunks` +
+`next/font` build failures seen on this machine (MODULE_NOT_FOUND / ETIMEDOUT) were
+caused by the NTFS mount and an unreachable fonts.googleapis.com; both are resolved
+by the self-hosted files. If a build still breaks with random missing modules,
+delete `.next` and rebuild.
+
 ## Design tokens
 
 Single source: CSS variables in `src/app/globals.css`, exposed to Tailwind via `@theme inline`.

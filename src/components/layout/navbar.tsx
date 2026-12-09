@@ -94,7 +94,7 @@ export function Navbar() {
               {t('login')}
             </Link>
           )}
-          <Button variant="cta" href="/book-appointment">
+          <Button variant="cta" href="/doctors">
             {t('bookAppointment')}
           </Button>
         </div>
@@ -157,7 +157,7 @@ export function Navbar() {
             <LanguageToggle />
             <ThemeToggle />
           </div>
-          <Button variant="cta" href="/book-appointment" className="mt-3" fullWidth>
+          <Button variant="cta" href="/doctors" className="mt-3" fullWidth>
             {t('bookAppointment')}
           </Button>
         </div>

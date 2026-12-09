@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
-import { Inter, Hind_Siliguri as HindSiliguri } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
@@ -13,15 +13,21 @@ import type { Locale } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
 import '@/app/globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: '../../fonts/InterVariable.ttf',
+  weight: '100 900',
   variable: '--font-inter',
   display: 'swap',
 });
 
-const hindSiliguri = HindSiliguri({
-  subsets: ['bengali', 'latin'],
-  weight: ['300', '400', '500', '600', '700'],
+const hindSiliguri = localFont({
+  src: [
+    { path: '../../fonts/HindSiliguri-Light.ttf', weight: '300', style: 'normal' },
+    { path: '../../fonts/HindSiliguri-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../../fonts/HindSiliguri-Medium.ttf', weight: '500', style: 'normal' },
+    { path: '../../fonts/HindSiliguri-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: '../../fonts/HindSiliguri-Bold.ttf', weight: '700', style: 'normal' },
+  ],
   variable: '--font-hind',
   display: 'swap',
 });

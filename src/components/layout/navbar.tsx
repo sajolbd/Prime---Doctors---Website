@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { LogOut, Menu, Stethoscope, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<DemoUser | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     void getCurrentUser().then(setUser);
@@ -34,6 +35,8 @@ export function Navbar() {
     await logout();
     setUser(null);
     setOpen(false);
+    // Leave any gated page (e.g. my appointments) and land on home.
+    router.push('/');
     toast.success(t('logout'));
   };
 

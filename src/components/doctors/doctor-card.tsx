@@ -1,21 +1,14 @@
 import { BadgeCheck, Clock, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import Link from 'next/link';
 import { Badge, Button, Card, CardContent } from '@/components/ui';
 import { nextAvailableDate } from '@/lib/api';
 import { formatDate, todayISO } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
-import { cn, pickName } from '@/lib/utils';
+import { cn, doctorPhoto, pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 import type { Doctor, Speciality } from '@/types';
-
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('');
-}
 
 export interface DoctorCardProps {
   doctor: Doctor;
@@ -26,28 +19,41 @@ export interface DoctorCardProps {
 
 /**
  * Doctor summary card used on the home "Active Doctors" section and the
- * /doctors listing. Server-safe: no state, only links.
+ * /doctors listing. The whole card links to the doctor profile; server-safe.
  */
 export function DoctorCard({ doctor, locale, speciality, className }: DoctorCardProps) {
   const t = useTranslations('doctorCard');
   const tCommon = useTranslations('common');
 
+  const name = pickName(doctor, locale);
   const nextDate = nextAvailableDate(doctor);
   const availableToday = nextDate === todayISO();
 
   return (
-    <Card className={cn('flex h-full flex-col', className)}>
+    <Card
+      className={cn(
+        'group relative flex h-full flex-col transition duration-200 hover:-translate-y-0.5 hover:shadow-md',
+        className,
+      )}
+    >
       <CardContent className="flex flex-1 flex-col p-5">
+        <Link
+          href={`/doctors/${doctor.id}`}
+          aria-label={name}
+          className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        />
+
         <div className="flex items-start gap-4">
-          <span
-            aria-hidden
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-bold text-primary-strong dark:text-primary"
-          >
-            {initialsOf(pickName(doctor, locale))}
-          </span>
+          <Image
+            src={doctorPhoto(doctor)}
+            alt=""
+            width={56}
+            height={56}
+            className="size-14 shrink-0 rounded-full object-cover ring-1 ring-border"
+          />
           <div className="min-w-0">
-            <h3 className="truncate font-semibold text-navy dark:text-foreground">
-              {pickName(doctor, locale)}
+            <h3 className="truncate font-semibold text-navy transition-colors group-hover:text-primary-strong dark:text-foreground dark:group-hover:text-primary">
+              {name}
             </h3>
             <p className="mt-0.5 truncate text-xs text-muted">{doctor.degrees.join(' · ')}</p>
             <Badge variant="primary" className="mt-1.5">
@@ -93,7 +99,7 @@ export function DoctorCard({ doctor, locale, speciality, className }: DoctorCard
           )}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div className="relative z-10 mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
             <p className="text-xs text-muted">{t('fee')}</p>
             <p className="text-lg font-bold text-navy dark:text-foreground">

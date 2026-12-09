@@ -31,6 +31,7 @@ export interface Doctor {
   id: string;
   name_en: string;
   name_bn: string;
+  photo?: string;
   bmdcNo: string;
   degrees: string[];
   specialityId: string;

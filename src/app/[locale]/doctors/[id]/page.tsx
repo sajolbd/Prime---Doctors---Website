@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -6,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import {
   ArrowLeft,
   BadgeCheck,
+  CalendarClock,
   GraduationCap,
   Languages,
   MapPin,
@@ -14,9 +16,10 @@ import {
 } from 'lucide-react';
 import { Badge, Card, CardContent } from '@/components/ui';
 import { BookingPanel } from '@/components/doctors/booking-panel';
-import { getDoctor, getSpecialities } from '@/lib/api';
+import { getDoctor, getSpecialities, nextAvailableDate } from '@/lib/api';
+import { formatDate, todayISO } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
-import { pickName } from '@/lib/utils';
+import { doctorPhoto, pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 import type { WeekDay } from '@/types';
 
@@ -51,9 +54,12 @@ export default async function DoctorDetailPage({
   if (!doctor) notFound();
 
   const t = await getTranslations({ locale, namespace: 'profile' });
+  const tCard = await getTranslations({ locale, namespace: 'doctorCard' });
   const speciality = specialities.find((s) => s.id === doctor.specialityId);
   const modeLabel =
     doctor.mode === 'both' ? t('modesBoth') : doctor.mode === 'online' ? t('modesOnline') : t('modesPhysical');
+  const nextDate = nextAvailableDate(doctor);
+  const availableToday = nextDate === todayISO();
   const scheduleRows = DAY_ORDER.map((day) => ({
     day,
     rows: doctor.schedule.filter((row) => row.day === day),
@@ -70,72 +76,81 @@ export default async function DoctorDetailPage({
       </Link>
 
       {/* Header card */}
-      <Card className="mt-4">
-        <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:p-8">
-          <div
-            aria-hidden
-            className="flex size-20 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl font-bold text-primary-strong dark:text-primary"
-          >
-            {pickName(doctor, locale)
-              .replace(/^ডা\.\s*/, '')
-              .replace(/^Dr\.\s*/, '')
-              .trim()
-              .charAt(0)}
-          </div>
+      <Card className="mt-4 overflow-hidden">
+        <div className="h-20 bg-primary-soft sm:h-24" aria-hidden />
+        <CardContent className="p-6 sm:p-8">
+          <div className="flex flex-col gap-6 sm:-mt-16 sm:flex-row sm:items-end">
+            <Image
+              src={doctorPhoto(doctor)}
+              alt={pickName(doctor, locale)}
+              width={128}
+              height={128}
+              priority
+              className="size-28 shrink-0 rounded-2xl object-cover ring-4 ring-surface sm:size-32 dark:ring-surface"
+            />
+            <div className="min-w-0 flex-1 sm:pb-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold text-navy dark:text-foreground">{pickName(doctor, locale)}</h1>
+                <Badge variant="primary">
+                  <BadgeCheck aria-hidden className="size-3.5" />
+                  {t('verified')}
+                </Badge>
+              </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-navy dark:text-foreground">{pickName(doctor, locale)}</h1>
-              <Badge variant="primary">
-                <BadgeCheck aria-hidden className="size-3.5" />
-                {t('verified')}
-              </Badge>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+                <Stethoscope aria-hidden className="size-4 text-primary" />
+                <span className="font-medium text-foreground">{speciality ? pickName(speciality, locale) : ''}</span>
+                {speciality ? <span aria-hidden>·</span> : null}
+                <span>{t('experience', { years: formatDigits(doctor.experienceYears, locale) })}</span>
+              </p>
+
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                <MapPin aria-hidden className="size-4" />
+                {doctor.area}, {doctor.district}, {doctor.division}
+              </p>
+
+              <p
+                className={
+                  availableToday
+                    ? 'mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-strong dark:text-primary'
+                    : 'mt-3 inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-sm text-muted ring-1 ring-border'
+                }
+              >
+                <CalendarClock aria-hidden className="size-4" />
+                {availableToday
+                  ? tCard('availableToday')
+                  : tCard('nextAvailable', { date: formatDate(nextDate, locale) })}
+              </p>
             </div>
-
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-              <Stethoscope aria-hidden className="size-4" />
-              {speciality ? pickName(speciality, locale) : ''}
-              {speciality ? ' · ' : ''}
-              {t('experience', { years: formatDigits(doctor.experienceYears, locale) })}
-            </p>
-
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div className="flex items-center gap-2">
-                <dt className="flex items-center gap-1.5 text-muted">
-                  <Wallet aria-hidden className="size-4" />
-                  {t('fee')}
-                </dt>
-                <dd className="font-semibold text-foreground">{formatBdt(doctor.fee, locale)}</dd>
-              </div>
-              <div className="flex items-center gap-2">
-                <dt className="flex items-center gap-1.5 text-muted">
-                  <BadgeCheck aria-hidden className="size-4" />
-                  {t('bmdc')}
-                </dt>
-                <dd className="font-semibold text-foreground">{formatDigits(doctor.bmdcNo, locale)}</dd>
-              </div>
-              <div className="flex items-center gap-2">
-                <dt className="flex items-center gap-1.5 text-muted">
-                  <MapPin aria-hidden className="size-4" />
-                  {t('chamber')}
-                </dt>
-                <dd className="font-medium text-foreground">
-                  {doctor.area}, {doctor.district}, {doctor.division}
-                </dd>
-              </div>
-              <div className="flex items-center gap-2">
-                <dt className="flex items-center gap-1.5 text-muted">
-                  <Languages aria-hidden className="size-4" />
-                  {t('languages')}
-                </dt>
-                <dd className="font-medium text-foreground">{doctor.languages.join(', ')}</dd>
-              </div>
-              <div className="flex items-center gap-2 sm:col-span-2">
-                <dt className="text-muted">{t('mode')}</dt>
-                <dd className="font-medium text-foreground">{modeLabel}</dd>
-              </div>
-            </dl>
           </div>
+
+          <dl className="mt-6 grid gap-4 border-t border-border pt-6 text-sm sm:grid-cols-2">
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center gap-1.5 text-muted">
+                <Wallet aria-hidden className="size-4" />
+                {t('fee')}
+              </dt>
+              <dd className="font-semibold text-foreground">{formatBdt(doctor.fee, locale)}</dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center gap-1.5 text-muted">
+                <BadgeCheck aria-hidden className="size-4" />
+                {t('bmdc')}
+              </dt>
+              <dd className="font-semibold text-foreground">{formatDigits(doctor.bmdcNo, locale)}</dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center gap-1.5 text-muted">
+                <Languages aria-hidden className="size-4" />
+                {t('languages')}
+              </dt>
+              <dd className="font-medium text-foreground">{doctor.languages.join(', ')}</dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt className="text-muted">{t('mode')}</dt>
+              <dd className="font-medium text-foreground">{modeLabel}</dd>
+            </div>
+          </dl>
         </CardContent>
       </Card>
 

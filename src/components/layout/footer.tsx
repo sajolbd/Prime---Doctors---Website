@@ -64,7 +64,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="font-medium text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Believerssoftware
+                Believers Software
               </a>
             </p>
           </div>

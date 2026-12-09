@@ -11,6 +11,7 @@ import {
   ExternalLink,
   HeartPulse,
   LogOut,
+  MessagesSquare,
   ShieldCheck,
   Stethoscope,
   UserRound,
@@ -29,6 +30,7 @@ const NAV: { href: string; labelKey: string; icon: typeof ChartBar }[] = [
   { href: '/admin/symptoms', labelKey: 'symptoms', icon: ClipboardList },
   { href: '/admin/reports', labelKey: 'reports', icon: Users },
   { href: '/admin/staff', labelKey: 'staff', icon: UserRound },
+  { href: '/admin/chats', labelKey: 'chats', icon: MessagesSquare },
 ];
 
 function LoginGate({ onLogin }: { onLogin: (user: AdminUser) => void }) {

@@ -30,7 +30,8 @@
     "howItWorks": {
       "title": "How It Works",
       "description": "Three simple steps: describe your problem, get matched with the right specialist, and receive your confirmed serial by SMS."
-    },    "privacy": {
+    },
+    "privacy": {
       "title": "Privacy Policy",
       "description": "How PrimeDoctors collects, uses, and protects your personal and health information."
     },
@@ -190,6 +191,7 @@
     "backup": "A General Physician can also be a good first step.",
     "viewDoctors": "View {speciality} doctors",
     "viewGp": "View General Physicians",
+    "chatCta": "Chat with our team live",
     "startOver": "Start over",
     "noMatchDesc": "We could not match a specific speciality from your description. A General Physician can evaluate you and refer you to the right specialist if needed.",
     "validationProblem": "Please describe your problem (at least 3 characters).",
@@ -369,6 +371,7 @@
       "symptoms": "Symptoms",
       "reports": "Reports",
       "staff": "Staff",
+      "chats": "Chats",
       "panel": "Admin panel",
       "logout": "Logout",
       "role": "Role (demo)",
@@ -489,10 +492,50 @@
       "state": "State",
       "active": "Active",
       "inactive": "Inactive"
+    },
+    "chat": {
+      "title": "Live chats",
+      "subtitle": "Answer patient conversations in real time.",
+      "queue": "Conversations",
+      "noSessions": "No chat sessions yet.",
+      "selectHint": "Select a conversation to reply.",
+      "replyPlaceholder": "Type a reply…",
+      "statusOpen": "Open",
+      "statusClosed": "Closed",
+      "closeChat": "Close chat",
+      "closedNote": "This conversation is closed — replies are disabled.",
+      "patientLabel": "Patient",
+      "phoneLabel": "Phone",
+      "problemLabel": "Problem",
+      "youLabel": "You"
     }
   },
   "placeholder": {
     "title": "Coming in the next phase",
     "description": "This section is part of an upcoming build phase of PrimeDoctors."
+  },
+  "chat": {
+    "title": "Live chat with our team",
+    "subtitle": "Tell us about your problem — a counsellor will guide you to the right specialist in real time.",
+    "nameLabel": "Your name",
+    "phoneLabel": "Phone number",
+    "contextLabel": "Your problem",
+    "start": "Start chat",
+    "starting": "Starting…",
+    "liveHint": "Replies appear here in real time — keep this page open.",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "teamLabel": "Prime Doctors team",
+    "youLabel": "You",
+    "statusOpen": "Open",
+    "statusClosed": "Closed",
+    "closedBanner": "This conversation has been closed by our team. Start a new chat if you still need help.",
+    "newChat": "Start a new chat",
+    "backToCounselling": "Back to counselling",
+    "disclaimer": "This chat is guidance only — it is not a diagnosis or a prescription.",
+    "validationName": "Please enter your name.",
+    "validationPhone": "Please enter a valid Bangladeshi phone number (01XXXXXXXXX).",
+    "validationProblem": "Please describe your problem.",
+    "greeting": "Thanks for reaching out! A counsellor will reply here shortly. Meanwhile, could you share a bit more detail — age, how long you have had the problem, and main symptoms?"
   }
 }

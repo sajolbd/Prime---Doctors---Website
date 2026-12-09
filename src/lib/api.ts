@@ -9,6 +9,8 @@ import type {
   AdminRole,
   AdminUser,
   Appointment,
+  ChatMessage,
+  ChatSession,
   DemoStaff,
   DemoUser,
   Doctor,
@@ -495,4 +497,158 @@ export async function adminConfirmAppointment(id: string): Promise<Appointment |
 
 export async function adminCancelAppointment(id: string): Promise<Appointment | null> {
   return cancelAppointment(id);
+}
+
+// ---------------------------------------------------------------------------
+// Live chat (counselling) — localStorage-backed, cross-tab "live" via the
+// window `storage` event plus a same-tab custom event on every write. In the
+// demo the patient tab and the admin tab share one browser profile, so admin
+// replies appear in the patient view in real time. Swap for WebSockets later.
+// ---------------------------------------------------------------------------
+
+const LS_CHAT_SESSIONS = 'pd_chat_sessions';
+const LS_CHAT_MESSAGES = 'pd_chat_messages';
+const CHATS_CHANGED_EVENT = 'pd-chats-changed';
+
+interface ChatStore {
+  sessions: ChatSession[];
+  messages: ChatMessage[];
+}
+
+function readChats(): ChatStore {
+  if (typeof window === 'undefined') return { sessions: [], messages: [] };
+  const parse = <T,>(key: string): T[] => {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw) as T[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+  return { sessions: parse<ChatSession>(LS_CHAT_SESSIONS), messages: parse<ChatMessage>(LS_CHAT_MESSAGES) };
+}
+
+function writeChats(store: ChatStore): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(LS_CHAT_SESSIONS, JSON.stringify(store.sessions));
+  window.localStorage.setItem(LS_CHAT_MESSAGES, JSON.stringify(store.messages));
+  window.dispatchEvent(new CustomEvent(CHATS_CHANGED_EVENT));
+}
+
+/** Subscribe to chat changes from any tab (or this one). Returns unsubscribe. */
+export function subscribeToChats(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  const handler = (event: Event): void => {
+    if (event instanceof StorageEvent && event.key && event.key !== LS_CHAT_SESSIONS && event.key !== LS_CHAT_MESSAGES) {
+      return;
+    }
+    callback();
+  };
+  window.addEventListener('storage', handler);
+  window.addEventListener(CHATS_CHANGED_EVENT, handler);
+  return () => {
+    window.removeEventListener('storage', handler);
+    window.removeEventListener(CHATS_CHANGED_EVENT, handler);
+  };
+}
+
+export async function startChatSession(input: {
+  patientName: string;
+  phone: string;
+  specialityId?: string;
+  problem: string;
+  greetingText: string;
+}): Promise<{ session: ChatSession; messages: ChatMessage[] }> {
+  await delay(400);
+  const store = readChats();
+  const now = new Date().toISOString();
+  const session: ChatSession = {
+    id: `chat-${Math.random().toString(36).slice(2, 10)}`,
+    patientName: input.patientName.trim(),
+    phone: input.phone.trim(),
+    status: 'open',
+    specialityId: input.specialityId,
+    contextProblem: input.problem.trim(),
+    createdAt: now,
+    lastMessageAt: now,
+    agentUnread: 1,
+  };
+  const first: ChatMessage = {
+    id: `msg-${Math.random().toString(36).slice(2, 10)}`,
+    sessionId: session.id,
+    from: 'patient',
+    text: input.problem.trim(),
+    at: now,
+  };
+  const greeting: ChatMessage = {
+    id: `msg-${Math.random().toString(36).slice(2, 10)}`,
+    sessionId: session.id,
+    from: 'agent',
+    text: input.greetingText,
+    at: new Date(Date.now() + 900).toISOString(),
+  };
+  writeChats({ sessions: [session, ...store.sessions], messages: [...store.messages, first, greeting] });
+  return { session, messages: [first, greeting] };
+}
+
+export async function getChatMessages(sessionId: string): Promise<ChatMessage[]> {
+  await delay(150);
+  return readChats()
+    .messages.filter((m) => m.sessionId === sessionId)
+    .sort((a, b) => (a.at < b.at ? -1 : 1));
+}
+
+export async function sendChatMessage(
+  sessionId: string,
+  from: 'patient' | 'agent',
+  text: string,
+): Promise<ChatMessage> {
+  await delay(120);
+  const store = readChats();
+  const trimmed = text.trim();
+  const message: ChatMessage = {
+    id: `msg-${Math.random().toString(36).slice(2, 10)}`,
+    sessionId,
+    from,
+    text: trimmed,
+    at: new Date().toISOString(),
+  };
+  const sessions = store.sessions.map((s) =>
+    s.id === sessionId
+      ? { ...s, lastMessageAt: message.at, agentUnread: from === 'patient' ? s.agentUnread + 1 : s.agentUnread }
+      : s,
+  );
+  writeChats({ sessions, messages: [...store.messages, message] });
+  return message;
+}
+
+export async function getChatSessions(): Promise<ChatSession[]> {
+  await delay(200);
+  return readChats().sessions.sort((a, b) => (a.lastMessageAt < b.lastMessageAt ? 1 : -1));
+}
+
+export async function getChatSession(id: string): Promise<ChatSession | null> {
+  await delay(120);
+  return readChats().sessions.find((s) => s.id === id) ?? null;
+}
+
+export async function markChatReadByAgent(id: string): Promise<void> {
+  const store = readChats();
+  const sessions = store.sessions.map((s) => (s.id === id ? { ...s, agentUnread: 0 } : s));
+  writeChats({ ...store, sessions });
+}
+
+export async function closeChatSession(id: string): Promise<ChatSession | null> {
+  await delay(200);
+  const store = readChats();
+  let updated: ChatSession | null = null;
+  const sessions = store.sessions.map((s) => {
+    if (s.id !== id) return s;
+    updated = { ...s, status: 'closed' as const, agentUnread: 0 };
+    return updated;
+  });
+  writeChats({ ...store, sessions });
+  return updated;
 }

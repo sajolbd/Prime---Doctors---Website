@@ -132,3 +132,24 @@ export interface DemoStaff {
   phone: string;
   active: boolean;
 }
+
+export interface ChatMessage {
+  id: string;
+  sessionId: string;
+  from: 'patient' | 'agent';
+  text: string;
+  at: string; // ISO timestamp
+}
+
+export interface ChatSession {
+  id: string;
+  patientName: string;
+  phone: string;
+  status: 'open' | 'closed';
+  specialityId?: string;
+  contextProblem: string;
+  createdAt: string;
+  lastMessageAt: string;
+  /** Unread agent-side messages; cleared when an admin opens the session. */
+  agentUnread: number;
+}

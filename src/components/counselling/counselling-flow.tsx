@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Info, PhoneCall, RotateCcw, Siren, Stethoscope } from 'lucide-react';
+import { Info, MessageCircle, PhoneCall, RotateCcw, Siren, Stethoscope } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Badge, Button, Card, CardContent, Checkbox, Input, Radio, Select, Textarea } from '@/components/ui';
@@ -454,6 +454,17 @@ function ResultCard({
               {t('viewGp')}
             </Button>
           ) : null}
+        </div>
+
+        <div className="mt-2.5">
+          <Button
+            href={`/counselling/chat?problem=${encodeURIComponent(problem.trim())}&specialityId=${speciality ? speciality.id : 'general-medicine'}`}
+            variant="outline"
+            fullWidth
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            {t('chatCta')}
+          </Button>
         </div>
 
         <div className="mt-4 text-center">

@@ -1,10 +1,15 @@
 import { doctors as doctorData } from '@/data/doctors';
 import { sampleAppointments } from '@/data/appointments';
+import { ADMIN_ACCOUNTS, BASE_COMMISSIONS } from '@/data/commissions';
 import { specialities as specialityData } from '@/data/specialities';
+import { staffMembers } from '@/data/staff';
 import { symptoms as symptomData } from '@/data/symptoms';
 import { addDaysISO, todayISO, weekdayOf } from '@/lib/date';
 import type {
+  AdminRole,
+  AdminUser,
   Appointment,
+  DemoStaff,
   DemoUser,
   Doctor,
   DoctorFilters,
@@ -25,6 +30,11 @@ import type {
 
 const LS_APPOINTMENTS = 'pd_appointments';
 const LS_USER = 'pd_user';
+const LS_ADMIN = 'pd_admin';
+const LS_DOCTOR_OVERRIDES = 'pd_doctor_overrides';
+const LS_SPECIALITY_OVERRIDES = 'pd_speciality_overrides';
+const LS_SYMPTOM_OVERRIDES = 'pd_symptom_overrides';
+const LS_COMMISSION_OVERRIDES = 'pd_commission_overrides';
 const DEMO_OTP = '123456';
 
 function delay(ms = 350): Promise<void> {
@@ -33,16 +43,59 @@ function delay(ms = 350): Promise<void> {
 
 // ---------------------------------------------------------------------------
 // Reference data (pure, server-safe)
+//
+// Admin CRUD writes localStorage "overrides" on top of the seed data, so
+// demo edits show up everywhere (listing, filters, profile) without a DB.
 // ---------------------------------------------------------------------------
+
+function readOverrides<T>(key: string): Record<string, T> {
+  if (typeof window === 'undefined') return {};
+  const raw = window.localStorage.getItem(key);
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) as Record<string, T>;
+  } catch {
+    return {};
+  }
+}
+
+function writeOverrides<T>(key: string, value: Record<string, T>): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(key, JSON.stringify(value));
+}
+
+function allDoctors(): Doctor[] {
+  const overrides = readOverrides<Doctor>(LS_DOCTOR_OVERRIDES);
+  const base = doctorData.map((d) => overrides[d.id] ?? d);
+  const known = new Set(doctorData.map((d) => d.id));
+  const added = Object.values(overrides).filter((d) => !known.has(d.id));
+  return [...base, ...added];
+}
+
+function allSpecialities(): Speciality[] {
+  const overrides = readOverrides<Speciality>(LS_SPECIALITY_OVERRIDES);
+  const base = specialityData.map((s) => overrides[s.id] ?? s);
+  const known = new Set(specialityData.map((s) => s.id));
+  const added = Object.values(overrides).filter((s) => !known.has(s.id));
+  return [...base, ...added];
+}
+
+function allSymptoms(): Symptom[] {
+  const overrides = readOverrides<Symptom>(LS_SYMPTOM_OVERRIDES);
+  const base = symptomData.map((s) => overrides[s.id] ?? s);
+  const known = new Set(symptomData.map((s) => s.id));
+  const added = Object.values(overrides).filter((s) => !known.has(s.id));
+  return [...base, ...added];
+}
 
 export async function getSpecialities(): Promise<Speciality[]> {
   await delay(150);
-  return specialityData;
+  return allSpecialities();
 }
 
 export async function getSymptoms(): Promise<Symptom[]> {
   await delay(150);
-  return symptomData;
+  return allSymptoms();
 }
 
 export function popularSymptoms(): Symptom[] {
@@ -53,7 +106,7 @@ export function popularSymptoms(): Symptom[] {
 export async function getLocations(): Promise<LocationNode[]> {
   await delay(150);
   const tree = new Map<string, Map<string, Set<string>>>();
-  for (const d of doctorData) {
+  for (const d of allDoctors()) {
     const districts = tree.get(d.division) ?? new Map<string, Set<string>>();
     const areas = districts.get(d.district) ?? new Set<string>();
     areas.add(d.area);
@@ -73,7 +126,7 @@ export async function getLocations(): Promise<LocationNode[]> {
 /** Smallest and largest consultation fee across all doctors (slider bounds). */
 export async function getFeeBounds(): Promise<FeeBounds> {
   await delay(150);
-  const fees = doctorData.map((d) => d.fee);
+  const fees = allDoctors().map((d) => d.fee);
   return { min: Math.min(...fees), max: Math.max(...fees) };
 }
 
@@ -86,7 +139,7 @@ export async function suggestSpeciality(text: string): Promise<SpecialitySuggest
   const q = text.toLowerCase().trim();
   if (!q) return { specialityId: null, emergency: false, matchedKeywords: [] };
 
-  const matches = symptomData
+  const matches = allSymptoms()
     .map((symptom) => {
       const keywords = [...symptom.keywords_en, ...symptom.keywords_bn].map((k) => k.toLowerCase());
       const matched = keywords.filter((k) => q.includes(k));
@@ -121,7 +174,7 @@ function longest(words: string[]): string {
 
 export async function getDoctor(id: string): Promise<Doctor | null> {
   await delay(300);
-  return doctorData.find((d) => d.id === id) ?? null;
+  return allDoctors().find((d) => d.id === id) ?? null;
 }
 
 export async function getDoctors(filters: DoctorFilters = {}): Promise<PagedDoctors> {
@@ -144,7 +197,7 @@ export async function getDoctors(filters: DoctorFilters = {}): Promise<PagedDoct
   } = filters;
 
   const today = todayISO();
-  let list = doctorData.filter((d) => {
+  let list = allDoctors().filter((d) => {
     if (specialityId && d.specialityId !== specialityId) return false;
     if (mode && mode !== 'any' && d.mode !== mode && d.mode !== 'both') return false;
     if (division && d.division !== division) return false;
@@ -215,7 +268,7 @@ function daysUntil(date: string): number {
 
 export async function getSlots(doctorId: string, date: string): Promise<Slot[]> {
   await delay(300);
-  const doctor = doctorData.find((d) => d.id === doctorId);
+  const doctor = allDoctors().find((d) => d.id === doctorId);
   if (!doctor) return [];
 
   const day = weekdayOf(date);
@@ -341,4 +394,105 @@ export async function getCurrentUser(): Promise<DemoUser | null> {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Admin panel (demo accounts — commission data stays behind this wall)
+// ---------------------------------------------------------------------------
+
+export async function adminLogin(username: string, password: string): Promise<AdminUser | null> {
+  await delay(450);
+  const account = ADMIN_ACCOUNTS[username.trim().toLowerCase()];
+  if (!account || account.password !== password) return null;
+  const user: AdminUser = { username: username.trim().toLowerCase(), role: account.role };
+  window.localStorage.setItem(LS_ADMIN, JSON.stringify(user));
+  return user;
+}
+
+export async function getAdmin(): Promise<AdminUser | null> {
+  await delay(100);
+  if (typeof window === 'undefined') return null;
+  const raw = window.localStorage.getItem(LS_ADMIN);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AdminUser;
+  } catch {
+    return null;
+  }
+}
+
+export async function adminLogout(): Promise<void> {
+  await delay(100);
+  window.localStorage.removeItem(LS_ADMIN);
+}
+
+/** Demo-only role switch (admin sees commission + income, staff does not). */
+export async function setAdminRole(role: AdminRole): Promise<void> {
+  const current = await getAdmin();
+  if (!current) return;
+  window.localStorage.setItem(LS_ADMIN, JSON.stringify({ ...current, role }));
+}
+
+export async function getStaff(): Promise<DemoStaff[]> {
+  await delay(200);
+  return staffMembers;
+}
+
+/** PRIVATE: per-doctor commission % (base rates + admin edits). */
+export async function getCommissions(): Promise<Record<string, number>> {
+  await delay(150);
+  return { ...BASE_COMMISSIONS, ...readOverrides<number>(LS_COMMISSION_OVERRIDES) };
+}
+
+export async function setCommission(doctorId: string, percent: number): Promise<void> {
+  await delay(150);
+  const overrides = readOverrides<number>(LS_COMMISSION_OVERRIDES);
+  overrides[doctorId] = percent;
+  writeOverrides(LS_COMMISSION_OVERRIDES, overrides);
+}
+
+/** Admin: every appointment in the demo store (same store as patients see). */
+export async function getAllAppointments(): Promise<Appointment[]> {
+  await delay(350);
+  const raw = typeof window !== 'undefined' ? window.localStorage.getItem(LS_APPOINTMENTS) : null;
+  if (raw) {
+    try {
+      return JSON.parse(raw) as Appointment[];
+    } catch {
+      // fall through to seed
+    }
+  }
+  const seeded = sampleAppointments(todayISO(), addDaysISO);
+  writeAppointments(seeded);
+  return seeded;
+}
+
+export async function upsertDoctor(doctor: Doctor): Promise<void> {
+  await delay(300);
+  const overrides = readOverrides<Doctor>(LS_DOCTOR_OVERRIDES);
+  overrides[doctor.id] = doctor;
+  writeOverrides(LS_DOCTOR_OVERRIDES, overrides);
+}
+
+export async function upsertSpeciality(speciality: Speciality): Promise<void> {
+  await delay(300);
+  const overrides = readOverrides<Speciality>(LS_SPECIALITY_OVERRIDES);
+  overrides[speciality.id] = speciality;
+  writeOverrides(LS_SPECIALITY_OVERRIDES, overrides);
+}
+
+export async function upsertSymptom(symptom: Symptom): Promise<void> {
+  await delay(300);
+  const overrides = readOverrides<Symptom>(LS_SYMPTOM_OVERRIDES);
+  overrides[symptom.id] = symptom;
+  writeOverrides(LS_SYMPTOM_OVERRIDES, overrides);
+}
+
+/** Admin-facing aliases for the shared appointment actions. */
+export async function adminConfirmAppointment(id: string): Promise<Appointment | null> {
+  return confirmAppointment(id);
+}
+
+export async function adminCancelAppointment(id: string): Promise<Appointment | null> {
+  return cancelAppointment(id);
 }

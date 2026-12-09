@@ -117,3 +117,18 @@ export interface FeeBounds {
   min: number;
   max: number;
 }
+
+export type AdminRole = 'admin' | 'staff';
+
+export interface AdminUser {
+  username: string;
+  role: AdminRole;
+}
+
+export interface DemoStaff {
+  id: string;
+  name: string;
+  role: AdminRole;
+  phone: string;
+  active: boolean;
+}

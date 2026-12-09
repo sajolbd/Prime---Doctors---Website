@@ -16,6 +16,8 @@ export { Badge, type BadgeProps, type BadgeVariant } from './badge';
 export { Input, type InputProps } from './input';
 export { Select, type SelectProps, type SelectOption } from './select';
 export { Checkbox, type CheckboxProps } from './checkbox';
+export { Radio, type RadioProps } from './radio';
+export { Textarea, type TextareaProps } from './textarea';
 export { Modal, type ModalProps } from './modal';
 export { Drawer, type DrawerProps } from './drawer';
 export { Skeleton, SkeletonCards } from './skeleton';

@@ -12,6 +12,22 @@ npm run build      # production build
 npm run typecheck  # tsc --noEmit
 ```
 
+### Note for this machine (NTFS mount)
+
+The project lives on an NTFS drive that intermittently drops file writes under
+parallel I/O, which can corrupt `.next` vendor chunks and manifests during
+`next build` / `next start`. Workaround in place:
+
+- `node_modules` is a symlink to `/home/shamim-ahsan/pd-ext4/node_modules`
+  (ext4 copy; the original folder is kept at
+  `/home/shamim-ahsan/pd-ext4/node_modules-ntfs-bak`). After adding
+  dependencies, re-copy or re-run `npm install` into that ext4 location.
+- Build with a larger heap, the fast ext4 reads make build workers spikier:
+  `NODE_OPTIONS="--max-old-space-size=3072" npm run build`
+- `.next` must stay a real directory inside the project (not a symlink) so
+  server chunks can resolve modules. If builds fail with random
+  `MODULE_NOT_FOUND`, delete `.next` and rebuild.
+
 ## Structure
 
 ```

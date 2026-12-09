@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Loader2, PhoneCall, Search, Siren } from 'lucide-react';
 import { suggestSpeciality } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,6 @@ export interface SymptomChip {
 
 export function HeroSearch({ chips }: { chips: SymptomChip[] }) {
   const t = useTranslations('home.hero');
-  const locale = useLocale();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,11 +31,8 @@ export function HeroSearch({ chips }: { chips: SymptomChip[] }) {
         setEmergency(true);
         return;
       }
-      const params = new URLSearchParams();
-      if (suggestion.specialityId) params.set('speciality', suggestion.specialityId);
-      params.set('q', value);
-      params.set('lang', locale);
-      router.push(`/doctors?${params.toString()}`);
+      // Non-emergency problems go through guided primary counselling.
+      router.push(`/counselling?q=${encodeURIComponent(value)}`);
     } finally {
       setLoading(false);
     }

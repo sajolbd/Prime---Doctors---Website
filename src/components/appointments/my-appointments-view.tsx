@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, CircleAlert, MapPin, SearchX, Video } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,7 +14,7 @@ import {
   Modal,
   SkeletonCards,
 } from '@/components/ui';
-import { cancelAppointment, confirmAppointment, getDoctors, getMyAppointments } from '@/lib/api';
+import { cancelAppointment, confirmAppointment, getDoctors, getCurrentUser, getMyAppointments } from '@/lib/api';
 import { formatDate } from '@/lib/date';
 import { formatDigits } from '@/lib/digits';
 import { pickName } from '@/lib/utils';
@@ -38,7 +39,9 @@ export function MyAppointmentsView() {
   const t = useTranslations('myAppointments');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
+  const router = useRouter();
 
+  const [authChecked, setAuthChecked] = useState(false);
   const [items, setItems] = useState<Appointment[] | null>(null);
   const [doctors, setDoctors] = useState<Map<string, Doctor>>(new Map());
   const [failed, setFailed] = useState(false);
@@ -57,8 +60,21 @@ export function MyAppointmentsView() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    // Login gate: logged-out visitors are sent to login and come back after.
+    let active = true;
+    void getCurrentUser().then((user) => {
+      if (!active) return;
+      if (!user) {
+        router.replace('/login?next=/my-appointments');
+        return;
+      }
+      setAuthChecked(true);
+      void load();
+    });
+    return () => {
+      active = false;
+    };
+  }, [router, load]);
 
   const sorted = useMemo(() => {
     if (!items) return [];
@@ -90,6 +106,15 @@ export function MyAppointmentsView() {
       toast.success(t('confirmedToast'));
     }
   };
+
+  if (!authChecked) {
+    // Brief skeleton while the login check (or redirect) runs.
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 lg:py-10">
+        <SkeletonCards count={3} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 lg:py-10">

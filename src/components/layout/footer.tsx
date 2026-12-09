@@ -54,7 +54,20 @@ export function Footer() {
 
         <div className="mt-8 border-t border-border pt-6">
           <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{t('disclaimer')}</p>
-          <p className="mt-4 text-xs text-muted">© {year} PrimeDoctors. {t('rights')}</p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted">© {year} PrimeDoctors. {t('rights')}</p>
+            <p className="text-xs text-muted">
+              {t('creditLabel')}{' '}
+              <a
+                href="https://www.believerssoftware.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Believerssoftware
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -52,7 +52,8 @@
     "contactPhone": "+880 1700-000000",
     "contactEmail": "support@primedoctors.example",
     "disclaimer": "This platform helps you find a suitable doctor. It does not provide diagnosis or treatment.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "creditLabel": "Design & Developed By"
   },
   "home": {
     "hero": {

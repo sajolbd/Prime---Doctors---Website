@@ -1,23 +1,41 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Menu, Stethoscope, X } from 'lucide-react';
+import { LogOut, Menu, Stethoscope, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui';
+import { getCurrentUser, logout } from '@/lib/api';
+import type { DemoUser } from '@/types';
 import { LanguageToggle } from './language-toggle';
 import { ThemeToggle } from './theme-toggle';
 import { cn } from '@/lib/utils';
 
 export function Navbar() {
   const t = useTranslations('nav');
+  const tAppointments = useTranslations('myAppointments');
   const tCommon = useTranslations('common');
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<DemoUser | null>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    void getCurrentUser().then(setUser);
+  }, [pathname]);
 
   const links = [
     { href: '/doctors', label: t('findDoctor') },
     { href: '/how-it-works', label: t('howItWorks') },
   ];
+
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+    setOpen(false);
+    toast.success(t('logout'));
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
@@ -50,12 +68,32 @@ export function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           <LanguageToggle />
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t('login')}
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/my-appointments"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {tAppointments('title')}
+              </Link>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label={t('logout')}
+                onClick={() => void handleLogout()}
+              >
+                <LogOut aria-hidden className="size-4" />
+              </Button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t('login')}
+            </Link>
+          )}
           <Button variant="cta" href="/book-appointment">
             {t('bookAppointment')}
           </Button>
@@ -88,13 +126,33 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            onClick={() => setOpen(false)}
-            className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary"
-          >
-            {t('login')}
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/my-appointments"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary"
+              >
+                {tAppointments('title')}
+              </Link>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary"
+              >
+                <LogOut aria-hidden className="size-4" />
+                {t('logout')}
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary"
+            >
+              {t('login')}
+            </Link>
+          )}
           <div className="mt-3 flex items-center gap-2">
             <LanguageToggle />
             <ThemeToggle />

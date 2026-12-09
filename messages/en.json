@@ -19,7 +19,30 @@
     "howItWorks": "How It Works",
     "login": "Login",
     "profile": "Profile",
+    "logout": "Logout",
     "bookAppointment": "Book Appointment"
+  },
+  "meta": {
+    "home": {
+      "title": "Find the Right Doctor for Your Problem",
+      "description": "Describe your problem, get guided to the right specialist, and book a verified doctor's appointment with a confirmed serial."
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "description": "Three simple steps: describe your problem, get matched with the right specialist, and receive your confirmed serial by SMS."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How PrimeDoctors collects, uses, and protects your personal and health information."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "The terms that govern your use of the PrimeDoctors platform."
+    },
+    "contact": {
+      "title": "Contact Us",
+      "description": "Reach the PrimeDoctors support team for help with bookings, counselling, or partnerships."
+    }
   },
   "footer": {
     "tagline": "Describe your problem, find the right specialist, and get a confirmed appointment serial.",

@@ -55,12 +55,51 @@ Single source: CSS variables in `src/app/globals.css`, exposed to Tailwind via `
 Primary `#0E9F8E`, navy `#12324A`, CTA orange `#F59E0B` (Book Appointment buttons ONLY),
 danger red `#D93025` (emergency warnings ONLY). 60/30/10 usage rule.
 
-## Swapping the mock API for a real backend (Phase 2+)
+## Swapping the mock API for a real backend
 
-All pages talk only to functions in `src/lib/api.ts`. To go live later:
+Every page and component talks **only** to the async functions in `src/lib/api.ts` —
+UI code never imports mock data directly. To go live:
 
-1. Replace each mock function body with a real call (axios/fetch) — keep the same
-   function signatures and return types (`src/types/`).
-2. Point to your backend base URL via `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
-3. Remove the fake delay + localStorage persistence inside `src/lib/api.ts`.
-No page or component changes are needed — UI code never imports mock data directly.
+1. Replace each mock function body with a real call (axios/fetch). Keep the exact
+   function signatures and return types from `src/types/` so no UI change is needed.
+2. Point to your backend via `NEXT_PUBLIC_API_BASE_URL` in `.env.local` and build
+   request helpers (e.g. a small `apiFetch<T>(path, init)` wrapper that prepends the
+   base URL, sends cookies with `credentials: 'include'`, and unwraps JSON).
+3. Remove the fake `delay()` calls and all `window.localStorage` persistence from
+   `src/lib/api.ts`. Session state (patient OTP login, admin login) then comes from
+   real httpOnly-cookie endpoints instead of `pd_user` / `pd_admin` keys.
+4. Keep the two **aliases** pointing at your real endpoints:
+   `adminConfirmAppointment` / `adminCancelAppointment` currently delegate to the
+   patient-facing confirm/cancel — map them to staff-scoped routes when the backend
+   adds role checks.
+
+### Function inventory → suggested REST mapping
+
+| Mock function | Suggested endpoint | Notes |
+| --- | --- | --- |
+| `getSpecialities` | `GET /specialities` | public |
+| `getSymptoms`, `popularSymptoms` | `GET /symptoms`, `GET /symptoms/popular` | public triage rules |
+| `suggestSpeciality` | `POST /triage` | keyword match server-side, returns specialty + urgency |
+| `getLocations`, `getFeeBounds` | `GET /meta/locations`, `GET /meta/fee-bounds` | filter facets |
+| `getDoctors` | `GET /doctors?speciality=&area=&page=` | filters map 1:1 to query params |
+| `getDoctor` | `GET /doctors/:id` | public profile, no commission fields |
+| `nextAvailableDate`, `getSlots` | `GET /doctors/:id/slots?date=` | per (doctor, date, shift) availability |
+| `createAppointment` | `POST /appointments` | returns pending appointment + serial note |
+| `getMyAppointments` | `GET /appointments/mine` | httpOnly cookie session |
+| `confirmAppointment` | `POST /appointments/:id/confirm` | payment success or staff confirm |
+| `cancelAppointment` | `POST /appointments/:id/cancel` | free until T-24h |
+| `login`, `logout`, `getCurrentUser` | `POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/logout`, `GET /auth/me` | phone OTP, httpOnly cookies |
+| `getAllAppointments` | `GET /admin/appointments` | staff role required |
+| `upsertDoctor`, `upsertSpeciality`, `upsertSymptom` | `POST/PUT /admin/...` | staff role required |
+| `getCommissions`, `setCommission` | `GET/PUT /admin/commissions/:doctorId` | **admin role only — never expose to patients or doctors** |
+| `getStaff`, `adminLogin`, `getAdmin`, `setAdminRole` | `GET /admin/staff`, `POST /admin/auth/login`, ... | demo role switch disappears with real auth |
+
+### Demo-only behaviour to remove at integration time
+
+- `localStorage` keys: `pd_appointments`, `pd_user`, `pd_admin`,
+  `pd_doctor_overrides`, `pd_speciality_overrides`, `pd_symptom_overrides`,
+  `pd_commission_overrides`.
+- Demo OTP `123456`, demo admin accounts (`admin/admin123`, `staff/staff123`).
+- The "simulate confirm" button on My appointments (so the confirmed state with the
+  big serial can be seen without a payment gateway).
+

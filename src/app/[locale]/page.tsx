@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations, setRequestLocale } from 'next-intl/server';
 import {
@@ -18,6 +19,16 @@ import { Card, CardContent } from '@/components/ui';
 import { DoctorCard } from '@/components/doctors/doctor-card';
 import { HeroSearch, type SymptomChip } from '@/components/home/hero-search';
 import type { Locale } from '@/i18n/config';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  return { title: t('home.title'), description: t('home.description') };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

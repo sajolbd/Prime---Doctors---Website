@@ -25,7 +25,7 @@ import {
 } from '@/components/ui';
 import { BookingCalendar } from '@/components/doctors/booking-calendar';
 import { createAppointment, getCurrentUser, getSlots } from '@/lib/api';
-import { addDaysISO, formatDate, todayISO, weekdayOf } from '@/lib/date';
+import { addDaysISO, formatDate, formatSlotLabel, formatTimeRange12, todayISO, weekdayOf } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
 import { cn } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
@@ -256,9 +256,7 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
                               )}
                             >
                               <Clock aria-hidden className="size-4 text-muted" />
-                              <span>
-                                {formatDigits(slot.start, locale)}–{formatDigits(slot.end, locale)}
-                              </span>
+                              <span>{formatTimeRange12(slot.start, slot.end, locale)}</span>
                               {full ? (
                                 <Badge variant="neutral">{t('slotFull')}</Badge>
                               ) : (
@@ -286,7 +284,7 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
                 <span aria-hidden>·</span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock aria-hidden className="size-4" />
-                  {formatDigits(selectedSlot.replace('-', '–'), locale)}
+                  {formatSlotLabel(selectedSlot, locale)}
                 </span>
               </p>
             ) : null}

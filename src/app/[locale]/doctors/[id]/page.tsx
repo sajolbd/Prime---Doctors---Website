@@ -17,7 +17,7 @@ import {
 import { Badge, Card, CardContent } from '@/components/ui';
 import { BookingPanel } from '@/components/doctors/booking-panel';
 import { getDoctor, getSpecialities, nextAvailableDate } from '@/lib/api';
-import { formatDate, todayISO } from '@/lib/date';
+import { formatDate, formatTimeRange12, todayISO } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
 import { doctorPhoto, pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
@@ -193,7 +193,7 @@ export default async function DoctorDetailPage({
                       {rows.length === 0
                         ? '—'
                         : rows
-                            .map((row) => `${formatDigits(row.start, locale)}–${formatDigits(row.end, locale)}`)
+                            .map((row) => formatTimeRange12(row.start, row.end, locale))
                             .join(', ')}
                     </td>
                   </tr>

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Badge, Button, Card, CardContent, Modal, SkeletonCards } from '@/components/ui';
 import { adminConfirmAppointment, adminCancelAppointment, getAllAppointments, getDoctors } from '@/lib/api';
-import { formatDate } from '@/lib/date';
+import { formatDate, formatSlotLabel } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
 import { pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
@@ -79,7 +79,7 @@ export function AdminAppointments() {
                       {tMy(`status${appointment.status.charAt(0).toUpperCase()}${appointment.status.slice(1)}` as 'statusPending')}
                     </Badge>
                     <span className="text-sm text-foreground">
-                      {formatDate(appointment.date, locale)} · {formatDigits(appointment.slot, locale)}
+                      {formatDate(appointment.date, locale)} · {formatSlotLabel(appointment.slot, locale)}
                     </span>
                     <span className="text-xs text-muted">
                       {tc('serial')} {formatDigits(appointment.serial, locale)}

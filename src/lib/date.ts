@@ -34,3 +34,38 @@ export function formatDate(iso: string, locale: Locale): string {
     timeZone: 'UTC',
   }).format(new Date(`${iso}T00:00:00Z`));
 }
+
+/**
+ * 12-hour clock time ("17:00" -> "5:00 PM" / "৫:০০ PM").
+ * Pinned to UTC so SSR and client agree.
+ */
+export function formatTime12(time: string, locale: Locale): string {
+  const [hour = '0', minute = '0'] = time.split(':');
+  const d = new Date(Date.UTC(2000, 0, 1, Number(hour), Number(minute)));
+  return new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  })
+    .format(d)
+    .toUpperCase();
+}
+
+/** 12-hour range, single suffix when both ends share the day period ("5:00–9:00 PM"). */
+export function formatTimeRange12(start: string, end: string, locale: Locale): string {
+  const a = formatTime12(start, locale);
+  const b = formatTime12(end, locale);
+  const suffix = a.slice(-2);
+  if ((suffix === 'AM' || suffix === 'PM') && b.slice(-2) === suffix) {
+    return `${a.slice(0, -2).trimEnd()}–${b}`;
+  }
+  return `${a}–${b}`;
+}
+
+/** Appointment slot id "17:00-21:00" -> 12-hour range label. */
+export function formatSlotLabel(slot: string, locale: Locale): string {
+  const [start, end] = slot.split('-');
+  if (!start || !end) return slot;
+  return formatTimeRange12(start, end, locale);
+}

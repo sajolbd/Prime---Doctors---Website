@@ -15,7 +15,7 @@ import {
   SkeletonCards,
 } from '@/components/ui';
 import { cancelAppointment, confirmAppointment, getDoctors, getCurrentUser, getMyAppointments } from '@/lib/api';
-import { formatDate } from '@/lib/date';
+import { formatDate, formatSlotLabel } from '@/lib/date';
 import { formatDigits } from '@/lib/digits';
 import { pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
@@ -29,11 +29,6 @@ const STATUS_VARIANT: Record<AppointmentStatus, 'warning' | 'success' | 'primary
 };
 
 const STATUS_ORDER: AppointmentStatus[] = ['pending', 'confirmed', 'completed', 'cancelled'];
-
-/** "17:00-21:00" -> locale digits ("১৭:০০-২১:০০" in bn). */
-function slotLabel(slot: string, locale: Locale): string {
-  return formatDigits(slot, locale);
-}
 
 export function MyAppointmentsView() {
   const t = useTranslations('myAppointments');
@@ -163,7 +158,7 @@ export function MyAppointmentsView() {
                     </Badge>
                     <span className="inline-flex items-center gap-1 text-sm text-foreground">
                       <CalendarDays aria-hidden className="size-4 text-muted" />
-                      {formatDate(appointment.date, locale)} · {slotLabel(appointment.slot, locale)}
+                      {formatDate(appointment.date, locale)} · {formatSlotLabel(appointment.slot, locale)}
                     </span>
                   </div>
 

@@ -18,7 +18,7 @@ export default async function CounsellingPage({ params }: { params: Promise<{ lo
   setRequestLocale(locale);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+    <div className="mx-auto max-w-2xl px-4 pt-14 pb-10 sm:pt-20 sm:pb-14">
       <Suspense fallback={null}>
         <CounsellingChat />
       </Suspense>

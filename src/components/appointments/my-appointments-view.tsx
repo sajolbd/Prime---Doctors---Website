@@ -110,14 +110,14 @@ export function MyAppointmentsView() {
   if (!authChecked) {
     // Brief skeleton while the login check (or redirect) runs.
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 lg:py-10">
+      <div className="mx-auto max-w-3xl px-4 pt-12 pb-8 lg:pt-16 lg:pb-10">
         <SkeletonCards count={3} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 lg:py-10">
+    <div className="mx-auto max-w-3xl px-4 pt-12 pb-8 lg:pt-16 lg:pb-10">
       <div className="text-center">
         <h1 className="text-2xl font-bold text-navy dark:text-foreground sm:text-3xl">{t('title')}</h1>
         <p className="mt-2 text-sm text-muted">{t('subtitle')}</p>

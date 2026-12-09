@@ -128,7 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 lg:flex-row lg:py-10">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pt-12 pb-8 lg:flex-row lg:pt-16 lg:pb-10">
       <aside className="lg:w-60 lg:shrink-0">
         <div className="lg:sticky lg:top-24">
           <div className="rounded-2xl border border-border bg-surface p-4">

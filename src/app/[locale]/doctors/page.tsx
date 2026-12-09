@@ -24,7 +24,7 @@ export default async function DoctorsPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:py-10">
+    <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 lg:pt-16 lg:pb-10">
       <Suspense fallback={<SkeletonCards count={6} />}>
         <DoctorsExplorer />
       </Suspense>

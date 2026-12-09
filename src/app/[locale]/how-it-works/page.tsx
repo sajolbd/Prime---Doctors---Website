@@ -57,7 +57,7 @@ export default async function HowItWorksPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'howItWorks' });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
+    <div className="mx-auto max-w-4xl px-4 pt-14 pb-10 sm:pt-20 sm:pb-14">
       {/* Header */}
       <header className="text-center">
         <h1 className="text-3xl font-bold text-navy dark:text-foreground sm:text-4xl">{t('title')}</h1>

@@ -165,7 +165,7 @@ export function LoginView() {
         : t('forgotSubtitle');
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10 sm:py-14">
+    <div className="mx-auto max-w-md px-4 pt-14 pb-10 sm:pt-20 sm:pb-14">
       <Card>
         <CardContent className="p-6 sm:p-8">
           <h1 className="text-xl font-bold text-navy dark:text-foreground sm:text-2xl">{heading}</h1>

@@ -60,7 +60,7 @@ export default async function DoctorDetailPage({
   }));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 lg:py-10">
+    <div className="mx-auto max-w-5xl px-4 pt-12 pb-8 lg:pt-16 lg:pb-10">
       <Link
         href="/doctors"
         className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-primary"

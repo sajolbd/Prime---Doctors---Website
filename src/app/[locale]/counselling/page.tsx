@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CounsellingFlow } from '@/components/counselling/counselling-flow';
+import { CounsellingChat } from '@/components/counselling/counselling-chat';
 
 export async function generateMetadata({
   params,
@@ -9,7 +9,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'counselling' });
+  const t = await getTranslations({ locale, namespace: 'chat' });
   return { title: t('title'), description: t('subtitle') };
 }
 
@@ -20,7 +20,7 @@ export default async function CounsellingPage({ params }: { params: Promise<{ lo
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
       <Suspense fallback={null}>
-        <CounsellingFlow />
+        <CounsellingChat />
       </Suspense>
     </div>
   );

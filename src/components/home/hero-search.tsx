@@ -31,8 +31,8 @@ export function HeroSearch({ chips }: { chips: SymptomChip[] }) {
         setEmergency(true);
         return;
       }
-      // Non-emergency problems go through guided primary counselling.
-      router.push(`/counselling?q=${encodeURIComponent(value)}`);
+      // Non-emergency problems go straight into the live chat form.
+      router.push(`/counselling?problem=${encodeURIComponent(value)}`);
     } finally {
       setLoading(false);
     }

@@ -1,10 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, MessagesSquare, SendHorizonal } from 'lucide-react';
+import { MessagesSquare, SendHorizonal, Siren } from 'lucide-react';
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui';
 import {
   getChatMessages,
@@ -12,6 +11,7 @@ import {
   sendChatMessage,
   startChatSession,
   subscribeToChats,
+  suggestSpeciality,
 } from '@/lib/api';
 import { formatDigits } from '@/lib/digits';
 import type { Locale } from '@/i18n/config';
@@ -42,6 +42,7 @@ export function CounsellingChat() {
   const [problem, setProblem] = useState(searchParams.get('problem') ?? '');
   const [errors, setErrors] = useState<{ name?: string; phone?: string; problem?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [emergency, setEmergency] = useState(false);
 
   const [draft, setDraft] = useState('');
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -97,11 +98,19 @@ export function CounsellingChat() {
 
     setBusy(true);
     try {
+      // Safety check first: emergency keywords stop the chat start and show
+      // urgent-care guidance instead.
+      const suggestion = await suggestSpeciality(problem);
+      if (suggestion.emergency) {
+        setEmergency(true);
+        return;
+      }
+      setEmergency(false);
       const greetingText = t('greeting');
       const { session: newSession } = await startChatSession({
         patientName: name,
         phone,
-        specialityId: searchParams.get('specialityId') ?? undefined,
+        specialityId: searchParams.get('specialityId') ?? suggestion.specialityId ?? undefined,
         problem,
         greetingText,
       });
@@ -132,6 +141,24 @@ export function CounsellingChat() {
 
   return (
     <div className="space-y-4">
+      {!session && emergency ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-danger/40 bg-danger/10 p-4"
+        >
+          <div className="flex items-start gap-3">
+            <Siren aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />
+            <div>
+              <p className="text-sm font-bold text-danger">{t('emergencyTitle')}</p>
+              <p className="mt-1 text-sm text-foreground">{t('emergencyDesc')}</p>
+              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setEmergency(false)}>
+                {t('emergencyEdit')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {!session ? (
         <Card>
           <CardContent className="p-5 sm:p-6">
@@ -261,10 +288,6 @@ export function CounsellingChat() {
 
       <div className="flex flex-col items-center gap-2 text-center">
         <p className="text-xs text-muted">{t('disclaimer')}</p>
-        <Button href="/counselling" variant="ghost" size="sm">
-          <ArrowLeft aria-hidden className="size-4" />
-          {t('backToCounselling')}
-        </Button>
       </div>
     </div>
   );

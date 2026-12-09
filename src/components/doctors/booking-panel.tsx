@@ -3,7 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarCheck, CheckCircle2, Clock, Lock } from 'lucide-react';
+import {
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  Lock,
+  MoonStar,
+  Sun,
+  Sunrise,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
@@ -15,15 +23,16 @@ import {
   Select,
   Textarea,
 } from '@/components/ui';
+import { BookingCalendar } from '@/components/doctors/booking-calendar';
 import { createAppointment, getCurrentUser, getSlots } from '@/lib/api';
-import { addDaysISO, todayISO, weekdayOf } from '@/lib/date';
+import { addDaysISO, formatDate, todayISO, weekdayOf } from '@/lib/date';
 import { formatBdt, formatDigits } from '@/lib/digits';
 import { cn } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 import type { Appointment, Doctor, Slot } from '@/types';
 
 const PHONE_RE = /^01\d{9}$/;
-const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 60;
 
 const schema = z.object({
   patientName: z.string().trim().min(2),
@@ -39,11 +48,22 @@ const schema = z.object({
 type FormInput = z.input<typeof schema>;
 type FormValues = z.output<typeof schema>;
 
-interface DateChip {
-  iso: string;
-  weekday: ReturnType<typeof weekdayOf>;
-  available: boolean;
+type SlotPeriod = 'morning' | 'afternoon' | 'evening';
+
+const PERIOD_ICON: Record<SlotPeriod, typeof Sun> = {
+  morning: Sunrise,
+  afternoon: Sun,
+  evening: MoonStar,
+};
+
+function periodOf(slot: Slot): SlotPeriod {
+  const hour = Number(slot.start.slice(0, 2));
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'afternoon';
+  return 'evening';
 }
+
+const PERIOD_ORDER: SlotPeriod[] = ['morning', 'afternoon', 'evening'];
 
 export function BookingPanel({ doctor }: { doctor: Doctor }) {
   const t = useTranslations('booking');
@@ -75,22 +95,25 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
     };
   }, []);
 
-  const dateChips: DateChip[] = useMemo(() => {
+  const scheduleDays = useMemo(
+    () => new Set(doctor.schedule.map((row) => row.day)),
+    [doctor.schedule],
+  );
+
+  // First bookable day for this doctor, scanning forward from today.
+  const firstAvailable = useMemo(() => {
     const start = todayISO();
-    const days = new Set(doctor.schedule.map((row) => row.day));
-    return Array.from({ length: DAYS_AHEAD }, (_, i) => {
+    for (let i = 0; i < DAYS_AHEAD; i += 1) {
       const iso = addDaysISO(start, i);
-      return { iso, weekday: weekdayOf(iso), available: days.has(weekdayOf(iso)) };
-    });
-  }, [doctor.schedule]);
+      if (scheduleDays.has(weekdayOf(iso))) return iso;
+    }
+    return null;
+  }, [scheduleDays]);
 
   // Default the date to the doctor's first available day.
   useEffect(() => {
-    if (selectedDate === null) {
-      const first = dateChips.find((chip) => chip.available);
-      if (first) setSelectedDate(first.iso);
-    }
-  }, [dateChips, selectedDate]);
+    if (selectedDate === null && firstAvailable) setSelectedDate(firstAvailable);
+  }, [firstAvailable, selectedDate]);
 
   useEffect(() => {
     if (!selectedDate) return;
@@ -181,86 +204,94 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
           <h2 className="text-lg font-bold text-navy dark:text-foreground">{t('title')}</h2>
         </div>
 
-        {/* Date picker */}
-        <fieldset className="mt-5">
-          <legend className="text-sm font-medium text-foreground">{t('chooseDate')}</legend>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-2" role="listbox" aria-label={t('chooseDate')}>
-            {dateChips.map((chip) => {
-              const selected = chip.iso === selectedDate;
-              return (
-                <button
-                  key={chip.iso}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  disabled={!chip.available}
-                  onClick={() => setSelectedDate(chip.iso)}
-                  className={cn(
-                    'min-w-16 shrink-0 rounded-xl border px-3 py-2 text-center text-sm transition-colors',
-                    selected
-                      ? 'border-primary bg-primary-soft font-semibold text-primary-strong dark:text-primary'
-                      : 'border-border bg-surface text-foreground hover:border-primary',
-                    !chip.available && 'cursor-not-allowed opacity-40',
-                  )}
-                >
-                  <span className="block text-xs text-muted">
-                    {new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'short' }).format(
-                      new Date(`${chip.iso}T00:00:00Z`),
-                    )}
-                  </span>
-                  <span className="block font-medium">
-                    {formatDigits(new Date(`${chip.iso}T00:00:00Z`).getUTCDate(), locale)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        {/* Slots */}
-        <fieldset className="mt-4">
-          <legend className="text-sm font-medium text-foreground">{t('chooseSlot')}</legend>
-          {slots === null ? (
-            <div className="mt-2 h-10 animate-pulse rounded-xl bg-primary-soft/60" aria-hidden />
-          ) : slots.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">{t('noSlots')}</p>
-          ) : (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {slots.map((slot) => {
-                const full = slot.booked >= slot.capacity;
-                const selected = slot.id === selectedSlot;
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    disabled={full}
-                    aria-pressed={selected}
-                    onClick={() => setSelectedSlot(slot.id)}
-                    className={cn(
-                      'flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors',
-                      selected
-                        ? 'border-primary bg-primary-soft font-semibold text-primary-strong dark:text-primary'
-                        : 'border-border bg-surface text-foreground hover:border-primary',
-                      full && 'cursor-not-allowed opacity-40',
-                    )}
-                  >
-                    <Clock aria-hidden className="size-4 text-muted" />
-                    <span>
-                      {formatDigits(slot.start, locale)}–{formatDigits(slot.end, locale)}
-                    </span>
-                    {full ? (
-                      <Badge variant="neutral">{t('slotFull')}</Badge>
-                    ) : (
-                      <span className="text-xs text-muted">
-                        {t('slotsLeft', { count: formatDigits(slot.capacity - slot.booked, locale) })}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+        {/* Calendar + time slots */}
+        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <fieldset>
+            <legend className="text-sm font-medium text-foreground">{t('chooseDate')}</legend>
+            <div className="mt-2">
+              <BookingCalendar
+                selectedDate={selectedDate}
+                onSelect={setSelectedDate}
+                availableWeekdays={scheduleDays}
+                horizonDays={DAYS_AHEAD}
+              />
             </div>
-          )}
-        </fieldset>
+          </fieldset>
+
+          <fieldset>
+            <legend className="text-sm font-medium text-foreground">{t('chooseSlot')}</legend>
+            {slots === null ? (
+              <div className="mt-2 h-40 animate-pulse rounded-2xl bg-primary-soft/60" aria-hidden />
+            ) : slots.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">{t('noSlots')}</p>
+            ) : (
+              <div className="mt-2 space-y-4">
+                {PERIOD_ORDER.map((period) => {
+                  const group = slots.filter((slot) => periodOf(slot) === period);
+                  if (group.length === 0) return null;
+                  const Icon = PERIOD_ICON[period];
+                  return (
+                    <div key={period}>
+                      <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+                        <Icon aria-hidden className="size-3.5 text-primary" />
+                        {t(`period${period.charAt(0).toUpperCase()}${period.slice(1)}` as 'periodMorning')}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {group.map((slot) => {
+                          const full = slot.booked >= slot.capacity;
+                          const selected = slot.id === selectedSlot;
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              disabled={full}
+                              aria-pressed={selected}
+                              onClick={() => setSelectedSlot(slot.id)}
+                              className={cn(
+                                'flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors',
+                                selected
+                                  ? 'border-primary bg-primary-soft font-semibold text-primary-strong dark:text-primary'
+                                  : 'border-border bg-surface text-foreground hover:border-primary',
+                                full && 'cursor-not-allowed opacity-40',
+                              )}
+                            >
+                              <Clock aria-hidden className="size-4 text-muted" />
+                              <span>
+                                {formatDigits(slot.start, locale)}–{formatDigits(slot.end, locale)}
+                              </span>
+                              {full ? (
+                                <Badge variant="neutral">{t('slotFull')}</Badge>
+                              ) : (
+                                <span className="text-xs text-muted">
+                                  {t('slotsLeft', { count: formatDigits(slot.capacity - slot.booked, locale) })}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Selected visit summary */}
+            {selectedDate && selectedSlot ? (
+              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-primary-soft px-3 py-2 text-sm font-medium text-primary-strong dark:text-primary">
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarCheck aria-hidden className="size-4" />
+                  {formatDate(selectedDate, locale)}
+                </span>
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock aria-hidden className="size-4" />
+                  {formatDigits(selectedSlot.replace('-', '–'), locale)}
+                </span>
+              </p>
+            ) : null}
+          </fieldset>
+        </div>
 
         {/* Details form */}
         <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>

@@ -293,7 +293,12 @@
     "successDesc": "We received your request. Our team will confirm and send your serial number by SMS/WhatsApp.",
     "viewAppointments": "View my appointments",
     "bookAnother": "Book another slot",
-    "disclaimer": "This is an appointment request, not a diagnosis. In an emergency call 999."
+    "disclaimer": "This is an appointment request, not a diagnosis. In an emergency call 999.",
+    "monthPrev": "Previous month",
+    "monthNext": "Next month",
+    "periodMorning": "Morning",
+    "periodAfternoon": "Afternoon",
+    "periodEvening": "Evening"
   },
   "myAppointments": {
     "title": "My appointments",

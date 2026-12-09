@@ -1,0 +1,42 @@
+{
+  "common": {
+    "appName": "PrimeDoctors",
+    "bookAppointment": "Book Appointment",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "menu": "Menu",
+    "close": "Close",
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "backHome": "Back to home"
+  },
+  "nav": {
+    "findDoctor": "Find Doctor",
+    "howItWorks": "How It Works",
+    "login": "Login",
+    "profile": "Profile",
+    "bookAppointment": "Book Appointment"
+  },
+  "footer": {
+    "tagline": "Describe your problem, find the right specialist, and get a confirmed appointment serial.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact",
+    "contactPhone": "+880 1700-000000",
+    "contactEmail": "support@primedoctors.example",
+    "disclaimer": "This platform helps you find a suitable doctor. It does not provide diagnosis or treatment.",
+    "rights": "All rights reserved."
+  },
+  "home": {
+    "comingSoonTitle": "Home page arrives in Phase 2",
+    "comingSoonDesc": "Problem search, symptom chips, how-it-works steps and the specialities grid are the next build phase."
+  },
+  "placeholder": {
+    "title": "Coming in the next phase",
+    "description": "This section is part of an upcoming build phase of PrimeDoctors."
+  }
+}

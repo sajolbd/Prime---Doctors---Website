@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — light theme (default).
+ * 60% background/surface, 30% teal+navy, 10% orange CTA.
+ * ------------------------------------------------------------------------- */
+:root {
+  --background: #f4faf9;
+  --surface: #ffffff;
+  --sidebar: #ffffff;
+  --border: #dbe8e5;
+  --foreground: #1f2937;
+  --muted: #55677a;
+
+  --primary: #0e9f8e;
+  --primary-strong: #0b8577;
+  --primary-soft: #e0f3f0;
+  --primary-foreground: #ffffff;
+  --navy: #12324a;
+
+  --cta: #f59e0b;
+  --cta-strong: #d97706;
+  --cta-foreground: #3b2a05;
+
+  --danger: #d93025;
+  --danger-soft: #fdecea;
+
+  --ring: #0e9f8e;
+}
+
+/* Dark theme (driven by next-themes .dark class on <html>). */
+.dark {
+  --background: #0b1620;
+  --surface: #12232f;
+  --sidebar: #0f1d28;
+  --border: #1f3544;
+  --foreground: #e5eef2;
+  --muted: #93a7b5;
+
+  --primary: #2dd4bf;
+  --primary-strong: #5eead4;
+  --primary-soft: #10312f;
+  --primary-foreground: #052e2b;
+  --navy: #bfdbe8;
+
+  --cta: #fbbf24;
+  --cta-strong: #f59e0b;
+  --cta-foreground: #3b2a05;
+
+  --danger: #f87171;
+  --danger-soft: #3b1d1d;
+
+  --ring: #2dd4bf;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-cta: var(--cta);
+  --color-cta-strong: var(--cta-strong);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-hind), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Bangla typography: Hind Siliguri first + generous line-height. */
+  .lang-bn {
+    font-family: var(--font-bangla);
+    line-height: 1.7;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--foreground);
+  }
+}

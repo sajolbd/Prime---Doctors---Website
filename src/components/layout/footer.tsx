@@ -1,0 +1,62 @@
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Stethoscope } from 'lucide-react';
+
+export function Footer() {
+  const t = useTranslations('footer');
+  const year = new Date().getFullYear();
+
+  const links = [
+    { href: '/privacy', label: t('privacy') },
+    { href: '/terms', label: t('terms') },
+    { href: '/contact', label: t('contact') },
+  ];
+
+  return (
+    <footer className="border-t border-border bg-sidebar">
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="grid gap-8 md:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <Stethoscope aria-hidden className="size-5" />
+              </span>
+              <span className="text-lg font-bold tracking-tight">
+                <span className="text-primary">Prime</span>
+                <span className="text-navy dark:text-foreground">Doctors</span>
+              </span>
+            </div>
+            <p className="mt-3 max-w-xs text-sm text-muted">{t('tagline')}</p>
+          </div>
+
+          <nav aria-label="Footer" className="flex flex-col gap-2">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="w-fit rounded-lg text-sm text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex flex-col gap-2 text-sm">
+            <h2 className="font-semibold text-navy dark:text-foreground">{t('contact')}</h2>
+            <a href="tel:+8801700000000" className="w-fit text-foreground transition-colors hover:text-primary">
+              {t('contactPhone')}
+            </a>
+            <a href="mailto:support@primedoctors.example" className="w-fit text-foreground transition-colors hover:text-primary">
+              {t('contactEmail')}
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-8 border-t border-border pt-6">
+          <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{t('disclaimer')}</p>
+          <p className="mt-4 text-xs text-muted">© {year} PrimeDoctors. {t('rights')}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -405,8 +405,8 @@ function ResultCard({
       : speciality.description_en
     : t('noMatchDesc');
   const targetHref = speciality
-    ? `/doctors?speciality=${speciality.id}&q=${encodeURIComponent(problem.trim())}`
-    : '/doctors?speciality=general-medicine';
+    ? `/doctors?speciality=${speciality.id}&q=${encodeURIComponent(problem.trim())}&from=counselling`
+    : '/doctors?speciality=general-medicine&from=counselling';
   const targetLabel = speciality
     ? t('viewDoctors', { speciality: pickName(speciality, locale) })
     : t('viewGp');

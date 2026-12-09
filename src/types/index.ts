@@ -106,3 +106,14 @@ export interface PagedDoctors {
 export interface DemoUser {
   phone: string;
 }
+
+/** Division > district > area tree derived from doctor chambers. */
+export interface LocationNode {
+  division: string;
+  districts: { district: string; areas: string[] }[];
+}
+
+export interface FeeBounds {
+  min: number;
+  max: number;
+}

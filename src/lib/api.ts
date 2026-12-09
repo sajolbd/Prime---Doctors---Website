@@ -8,6 +8,8 @@ import type {
   DemoUser,
   Doctor,
   DoctorFilters,
+  FeeBounds,
+  LocationNode,
   PagedDoctors,
   Slot,
   Speciality,
@@ -45,6 +47,34 @@ export async function getSymptoms(): Promise<Symptom[]> {
 
 export function popularSymptoms(): Symptom[] {
   return symptomData.filter((s) => s.popular);
+}
+
+/** Division > district > area tree used by the doctors page location filter. */
+export async function getLocations(): Promise<LocationNode[]> {
+  await delay(150);
+  const tree = new Map<string, Map<string, Set<string>>>();
+  for (const d of doctorData) {
+    const districts = tree.get(d.division) ?? new Map<string, Set<string>>();
+    const areas = districts.get(d.district) ?? new Set<string>();
+    areas.add(d.area);
+    districts.set(d.district, areas);
+    tree.set(d.division, districts);
+  }
+  return [...tree.entries()]
+    .map(([division, districts]) => ({
+      division,
+      districts: [...districts.entries()]
+        .map(([district, areas]) => ({ district, areas: [...areas].sort() }))
+        .sort((a, b) => a.district.localeCompare(b.district)),
+    }))
+    .sort((a, b) => a.division.localeCompare(b.division));
+}
+
+/** Smallest and largest consultation fee across all doctors (slider bounds). */
+export async function getFeeBounds(): Promise<FeeBounds> {
+  await delay(150);
+  const fees = doctorData.map((d) => d.fee);
+  return { min: Math.min(...fees), max: Math.max(...fees) };
 }
 
 // ---------------------------------------------------------------------------

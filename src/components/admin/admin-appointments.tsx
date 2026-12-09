@@ -90,8 +90,7 @@ export function AdminAppointments() {
                     <span className="font-normal text-muted"> · {appointment.patientName} · {formatDigits(appointment.phone, locale)}</span>
                   </p>
                   <p className="truncate text-xs text-muted">
-                    {tc('mode')}: {appointment.mode === 'online' ? tc('online') : tc('physical')}
-                    {doctor ? ` · ${tc('fee')} ${formatBdt(doctor.fee, locale)}` : ''}
+                    {doctor ? `${tc('fee')} ${formatBdt(doctor.fee, locale)}` : ''}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

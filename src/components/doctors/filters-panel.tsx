@@ -72,7 +72,6 @@ export function FiltersPanel({
   const t = useTranslations('doctors');
 
   const speciality = params.get('speciality') ?? '';
-  const mode = params.get('mode') ?? '';
   const division = params.get('division') ?? '';
   const district = params.get('district') ?? '';
   const area = params.get('area') ?? '';
@@ -132,32 +131,6 @@ export function FiltersPanel({
               label={pickName(s, locale)}
             />
           ))}
-        </div>
-      </Section>
-
-      <Section title={t('filterMode')}>
-        <div className="space-y-2.5">
-          <RadioRow
-            name="mode"
-            value=""
-            currentValue={mode}
-            label={t('modeAny')}
-            onChange={(v) => onChange('mode', v)}
-          />
-          <RadioRow
-            name="mode"
-            value="physical"
-            currentValue={mode}
-            label={t('modePhysical')}
-            onChange={(v) => onChange('mode', v)}
-          />
-          <RadioRow
-            name="mode"
-            value="online"
-            currentValue={mode}
-            label={t('modeOnline')}
-            onChange={(v) => onChange('mode', v)}
-          />
         </div>
       </Section>
 

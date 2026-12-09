@@ -163,7 +163,6 @@ export function AdminReports() {
                   <th className="px-4 py-3 font-medium">{tc('doctor')}</th>
                   <th className="px-4 py-3 font-medium">{tc('patient')}</th>
                   <th className="px-4 py-3 font-medium">{tc('serial')}</th>
-                  <th className="px-4 py-3 font-medium">{tc('mode')}</th>
                   <th className="px-4 py-3 font-medium">{tc('status')}</th>
                   {role === 'admin' ? <th className="px-4 py-3 font-medium">{tc('fee')}</th> : null}
                 </tr>
@@ -175,7 +174,6 @@ export function AdminReports() {
                     <td className="max-w-40 truncate px-4 py-3">{doctorName(a.doctorId)}</td>
                     <td className="px-4 py-3">{a.patientName}</td>
                     <td className="px-4 py-3">{formatDigits(a.serial, locale)}</td>
-                    <td className="px-4 py-3">{a.mode === 'online' ? tc('online') : tc('physical')}</td>
                     <td className="px-4 py-3">
                       <Badge variant={statusVariant(a.status)}>
                         {tStatus(

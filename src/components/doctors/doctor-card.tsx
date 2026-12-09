@@ -82,15 +82,6 @@ export function DoctorCard({ doctor, locale, speciality, className }: DoctorCard
           </div>
         </dl>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {doctor.mode !== 'online' ? (
-            <Badge variant="outline">{t('modePhysical')}</Badge>
-          ) : null}
-          {doctor.mode !== 'physical' ? (
-            <Badge variant="outline">{t('modeOnline')}</Badge>
-          ) : null}
-        </div>
-
         <p className="mt-3 text-sm">
           {availableToday ? (
             <span className="font-medium text-primary-strong dark:text-primary">{t('availableToday')}</span>

@@ -56,8 +56,6 @@ export default async function DoctorDetailPage({
   const t = await getTranslations({ locale, namespace: 'profile' });
   const tCard = await getTranslations({ locale, namespace: 'doctorCard' });
   const speciality = specialities.find((s) => s.id === doctor.specialityId);
-  const modeLabel =
-    doctor.mode === 'both' ? t('modesBoth') : doctor.mode === 'online' ? t('modesOnline') : t('modesPhysical');
   const nextDate = nextAvailableDate(doctor);
   const availableToday = nextDate === todayISO();
   const scheduleRows = DAY_ORDER.map((day) => ({
@@ -147,8 +145,13 @@ export default async function DoctorDetailPage({
               <dd className="font-medium text-foreground">{doctor.languages.join(', ')}</dd>
             </div>
             <div className="flex items-center gap-2">
-              <dt className="text-muted">{t('mode')}</dt>
-              <dd className="font-medium text-foreground">{modeLabel}</dd>
+              <dt className="flex items-center gap-1.5 text-muted">
+                <MapPin aria-hidden className="size-4" />
+                {t('chamber')}
+              </dt>
+              <dd className="font-medium text-foreground">
+                {doctor.area}, {doctor.district}, {doctor.division}
+              </dd>
             </div>
           </dl>
         </CardContent>

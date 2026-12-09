@@ -55,7 +55,7 @@ function emptyForm(specialityId: string): DoctorForm {
     degrees: 'MBBS',
     specialityId,
     fee: '600',
-    mode: 'both',
+    mode: 'physical',
     division: 'Dhaka',
     district: 'Dhaka',
     area: '',
@@ -339,18 +339,6 @@ export function AdminDoctors() {
                 min={0}
                 value={editing.form.experienceYears}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, experienceYears: e.target.value } })}
-              />
-              <Select
-                label={tc('mode')}
-                value={editing.form.mode}
-                onChange={(e) =>
-                  setEditing({ ...editing, form: { ...editing.form, mode: e.target.value as Doctor['mode'] } })
-                }
-                options={[
-                  { value: 'both', label: tProfile('modesBoth') },
-                  { value: 'physical', label: tProfile('modesPhysical') },
-                  { value: 'online', label: tProfile('modesOnline') },
-                ]}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">

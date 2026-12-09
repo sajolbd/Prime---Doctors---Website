@@ -172,17 +172,8 @@ export function MyAppointmentsView() {
                   </p>
 
                   <p className="mt-1 flex items-start gap-1 text-sm text-muted">
-                    {appointment.mode === 'online' ? (
-                      <>
-                        <Video aria-hidden className="mt-0.5 size-4 shrink-0" />
-                        {t('onlineVisit')}
-                      </>
-                    ) : (
-                      <>
-                        <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-                        {doctor ? `${doctor.area}, ${doctor.district}, ${doctor.division}` : ''}
-                      </>
-                    )}
+                    <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    {doctor ? `${doctor.area}, ${doctor.district}, ${doctor.division}` : ''}
                   </p>
 
                   {appointment.status === 'pending' ? (

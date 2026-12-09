@@ -23,7 +23,6 @@ function buildFilters(sp: URLSearchParams): DoctorFilters {
   };
   return {
     specialityId: sp.get('speciality') || undefined,
-    mode: (sp.get('mode') as DoctorFilters['mode']) || undefined,
     division: sp.get('division') || undefined,
     district: sp.get('district') || undefined,
     area: sp.get('area') || undefined,

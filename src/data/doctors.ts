@@ -6,7 +6,7 @@ const bnEn = ['bn', 'en'];
 export const doctors: Doctor[] = [
   {
     id: 'd-01', name_en: 'Dr. Ayesha Rahman', name_bn: 'ডা. আয়েশা রহমান', bmdcNo: 'A-51101',
-    degrees: ['MBBS', 'FCPS (Cardiology)'], specialityId: 'cardiology', fee: 1200, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Cardiology)'], specialityId: 'cardiology', fee: 1200, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Dhanmondi',
     schedule: [{ day: 'sun', start: '17:00', end: '21:00', capacity: 20 }, { day: 'wed', start: '17:00', end: '21:00', capacity: 20 }],
     experienceYears: 14, gender: 'female', languages: bnEn,
@@ -24,7 +24,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-03', name_en: 'Dr. Farhana Akter', name_bn: 'ডা. ফারহানা আক্তার', bmdcNo: 'A-51103',
-    degrees: ['MBBS', 'DDV'], specialityId: 'dermatology', fee: 800, mode: 'both',
+    degrees: ['MBBS', 'DDV'], specialityId: 'dermatology', fee: 800, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Mirpur',
     schedule: [{ day: 'tue', start: '17:00', end: '20:00', capacity: 18 }, { day: 'thu', start: '17:00', end: '20:00', capacity: 18 }],
     experienceYears: 11, gender: 'female', languages: bnEn,
@@ -42,7 +42,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-05', name_en: 'Dr. Nusrat Jahan', name_bn: 'ডা. নুসরাত জাহান', bmdcNo: 'A-51105',
-    degrees: ['MBBS', 'FCPS (Paediatrics)'], specialityId: 'pediatrics', fee: 900, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Paediatrics)'], specialityId: 'pediatrics', fee: 900, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Uttara',
     schedule: [{ day: 'sun', start: '10:00', end: '13:00', capacity: 20 }, { day: 'thu', start: '10:00', end: '13:00', capacity: 20 }],
     experienceYears: 12, gender: 'female', languages: bnEn,
@@ -60,7 +60,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-07', name_en: 'Dr. Shireen Hoque', name_bn: 'ডা. শিরিন হক', bmdcNo: 'A-51107',
-    degrees: ['MBBS', 'FCPS (Gynae & Obs)'], specialityId: 'gynecology', fee: 1100, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Gynae & Obs)'], specialityId: 'gynecology', fee: 1100, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Dhanmondi',
     schedule: [{ day: 'sat', start: '17:00', end: '21:00', capacity: 18 }, { day: 'wed', start: '17:00', end: '21:00', capacity: 18 }],
     experienceYears: 16, gender: 'female', languages: bnEn,
@@ -78,7 +78,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-09', name_en: 'Dr. Arif Chowdhury', name_bn: 'ডা. আরিফ চৌধুরী', bmdcNo: 'A-51109',
-    degrees: ['MBBS', 'MS (Orthopedics)'], specialityId: 'orthopedics', fee: 1000, mode: 'both',
+    degrees: ['MBBS', 'MS (Orthopedics)'], specialityId: 'orthopedics', fee: 1000, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Banani',
     schedule: [{ day: 'mon', start: '17:00', end: '20:00', capacity: 16 }, { day: 'thu', start: '17:00', end: '20:00', capacity: 16 }],
     experienceYears: 10, gender: 'male', languages: bnEn,
@@ -96,7 +96,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-11', name_en: 'Dr. Samira Khatun', name_bn: 'ডা. সামিরা খাতুন', bmdcNo: 'A-51111',
-    degrees: ['MBBS', 'FCPS (ENT)'], specialityId: 'ent', fee: 900, mode: 'both',
+    degrees: ['MBBS', 'FCPS (ENT)'], specialityId: 'ent', fee: 900, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Mirpur',
     schedule: [{ day: 'wed', start: '17:00', end: '20:00', capacity: 16 }],
     experienceYears: 9, gender: 'female', languages: bnEn,
@@ -114,7 +114,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-13', name_en: 'Dr. Golam Kibria', name_bn: 'ডা. গোলাম কিবরিয়া', bmdcNo: 'A-51113',
-    degrees: ['MBBS', 'FCPS (Medicine)'], specialityId: 'gastroenterology', fee: 1100, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Medicine)'], specialityId: 'gastroenterology', fee: 1100, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Dhanmondi',
     schedule: [{ day: 'tue', start: '17:00', end: '21:00', capacity: 18 }, { day: 'sat', start: '17:00', end: '21:00', capacity: 18 }],
     experienceYears: 13, gender: 'male', languages: bnEn,
@@ -132,7 +132,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-15', name_en: 'Dr. Habibur Rahman', name_bn: 'ডা. হাবিবুর রহমান', bmdcNo: 'A-51115',
-    degrees: ['MBBS', 'FCPS (Neurology)'], specialityId: 'neurology', fee: 1500, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Neurology)'], specialityId: 'neurology', fee: 1500, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Banani',
     schedule: [{ day: 'sun', start: '17:00', end: '20:00', capacity: 14 }, { day: 'wed', start: '17:00', end: '20:00', capacity: 14 }],
     experienceYears: 18, gender: 'male', languages: bnEn,
@@ -150,7 +150,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-17', name_en: 'Dr. Selina Parvin', name_bn: 'ডা. সেলিনা পারভীন', bmdcNo: 'A-51117',
-    degrees: ['MBBS', 'FCPS (Medicine)'], specialityId: 'general-medicine', fee: 700, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Medicine)'], specialityId: 'general-medicine', fee: 700, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Mirpur',
     schedule: [
       { day: 'sat', start: '17:00', end: '20:00', capacity: 18 },
@@ -172,7 +172,7 @@ export const doctors: Doctor[] = [
   },
   {
     id: 'd-19', name_en: 'Dr. Rezaul Karim', name_bn: 'ডা. রেজাউল করিম', bmdcNo: 'A-51119',
-    degrees: ['MBBS', 'FCPS (Ophthalmology)'], specialityId: 'ophthalmology', fee: 900, mode: 'both',
+    degrees: ['MBBS', 'FCPS (Ophthalmology)'], specialityId: 'ophthalmology', fee: 900, mode: 'physical',
     division: 'Dhaka', district: 'Dhaka', area: 'Uttara',
     schedule: [{ day: 'sun', start: '16:00', end: '19:00', capacity: 16 }, { day: 'thu', start: '16:00', end: '19:00', capacity: 16 }],
     experienceYears: 14, gender: 'male', languages: bnEn,

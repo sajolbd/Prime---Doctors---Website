@@ -12,7 +12,6 @@ import {
   Card,
   CardContent,
   Input,
-  Radio,
   Select,
   Textarea,
 } from '@/components/ui';
@@ -40,8 +39,6 @@ const schema = z.object({
 type FormInput = z.input<typeof schema>;
 type FormValues = z.output<typeof schema>;
 
-type VisitMode = 'physical' | 'online';
-
 interface DateChip {
   iso: string;
   weekday: ReturnType<typeof weekdayOf>;
@@ -56,9 +53,6 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [visitMode, setVisitMode] = useState<VisitMode>(
-    doctor.mode === 'online' ? 'online' : 'physical',
-  );
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<Appointment | null>(null);
 
@@ -121,7 +115,7 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
       age: values.age,
       gender: values.gender,
       problem: values.problem,
-      mode: visitMode,
+      mode: 'physical',
     });
     setSubmitting(false);
     setCreated(appointment);
@@ -318,29 +312,6 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
             rows={3}
             {...register('problem')}
           />
-
-          {/* Visit mode */}
-          <fieldset>
-            <legend className="text-sm font-medium text-foreground">{t('modeLabel')}</legend>
-            <div className="mt-2 flex flex-wrap gap-4">
-              {doctor.mode !== 'online' ? (
-                <Radio
-                  name="visitMode"
-                  label={t('modePhysical')}
-                  checked={visitMode === 'physical'}
-                  onChange={() => setVisitMode('physical')}
-                />
-              ) : null}
-              {doctor.mode !== 'physical' ? (
-                <Radio
-                  name="visitMode"
-                  label={t('modeOnline')}
-                  checked={visitMode === 'online'}
-                  onChange={() => setVisitMode('online')}
-                />
-              ) : null}
-            </div>
-          </fieldset>
 
           <p className="text-center text-sm text-muted">
             {t('feeNote', { fee: formatBdt(doctor.fee, locale) })}

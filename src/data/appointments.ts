@@ -41,7 +41,7 @@ export function sampleAppointments(today: string, addDays: (date: string, n: num
       patientName: 'Demo User',
       phone: '01712345678',
       problem: 'Fever for 3 days',
-      mode: 'online',
+      mode: 'physical',
       status: 'pending',
       createdAt: new Date().toISOString(),
     },

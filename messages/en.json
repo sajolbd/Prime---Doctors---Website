@@ -30,8 +30,7 @@
     "howItWorks": {
       "title": "How It Works",
       "description": "Three simple steps: describe your problem, get matched with the right specialist, and receive your confirmed serial by SMS."
-    },
-    "privacy": {
+    },    "privacy": {
       "title": "Privacy Policy",
       "description": "How PrimeDoctors collects, uses, and protects your personal and health information."
     },
@@ -43,6 +42,38 @@
       "title": "Contact Us",
       "description": "Reach the PrimeDoctors support team for help with bookings, counselling, or partnerships."
     }
+  },
+  "howItWorks": {
+    "title": "How It Works",
+    "subtitle": "From your problem to a confirmed doctor's serial — in four simple steps.",
+    "step1Title": "Describe your problem",
+    "step1Desc": "Type what you are feeling in the search box, or answer a few quick questions (age, duration, severity) in our counselling form. We suggest which type of specialist you need — guidance only, never a diagnosis.",
+    "step1Link": "Try the counselling form",
+    "step2Title": "Choose a verified doctor",
+    "step2Desc": "See matching BMDC-verified doctors with their degrees, fees, chamber location, and next available slot. Filter by speciality, area, fee range, gender, language, or online/physical visit.",
+    "step2Link": "Browse doctors",
+    "step3Title": "Request your appointment",
+    "step3Desc": "Fill a short form with your name, phone, and preferred date and slot. Choose an online or in-person visit, then pay online (bKash/Nagad/card) or at the chamber.",
+    "step3Link": "Find a doctor",
+    "step4Title": "Get your confirmed serial",
+    "step4Desc": "Our team confirms the appointment with the doctor and sends your serial number with date and chamber address by SMS and WhatsApp. Track or cancel anytime from My appointments.",
+    "step4Link": "View my appointments",
+    "trustTitle": "Why patients trust PrimeDoctors",
+    "trust1Title": "BMDC-verified doctors",
+    "trust1Desc": "Every doctor's registration number is checked before they appear on the platform.",
+    "trust2Title": "Confirmed serial, not a guess",
+    "trust2Desc": "Your serial number is reserved and sent to you before the visit — no waiting-line surprises.",
+    "trust3Title": "Free primary counselling",
+    "trust3Desc": "Not sure which doctor you need? Our team guides you to the right speciality at no cost.",
+    "trust4Title": "Bangla & English support",
+    "trust4Desc": "Describe your problem in your own language and get support the same way.",
+    "counselTitle": "Not sure which doctor you need?",
+    "counselDesc": "Our free primary counselling asks a few simple questions and suggests the right speciality. It is guidance, not a diagnosis — for emergencies call 999 or go to the nearest hospital.",
+    "counselCta": "Start free counselling",
+    "ctaTitle": "Ready to see a doctor?",
+    "ctaDesc": "Describe your problem and book a verified doctor's appointment with a confirmed serial.",
+    "ctaFind": "Find your doctor",
+    "ctaBook": "Book appointment"
   },
   "footer": {
     "tagline": "Describe your problem, find the right specialist, and get a confirmed appointment serial.",

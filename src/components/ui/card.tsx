@@ -27,7 +27,7 @@ export function CardDescription({ className, ...rest }: HTMLAttributes<HTMLParag
 }
 
 export function CardContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('p-5 pt-0', className)} {...rest} />;
+  return <div className={cn('p-5', className)} {...rest} />;
 }
 
 export function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {

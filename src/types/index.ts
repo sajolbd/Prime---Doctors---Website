@@ -105,6 +105,8 @@ export interface PagedDoctors {
 
 export interface DemoUser {
   phone: string;
+  /** Set when the account was created through the register form. */
+  name?: string;
 }
 
 /** Division > district > area tree derived from doctor chambers. */

@@ -1,40 +1,50 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, KeyRound, Phone } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Phone, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Card, CardContent, Input } from '@/components/ui';
-import { getCurrentUser, login } from '@/lib/api';
+import {
+  BD_PHONE_RE,
+  getCurrentUser,
+  login,
+  passwordIsValid,
+  register,
+  requestPasswordReset,
+  resetPassword,
+} from '@/lib/api';
 import { formatDigits } from '@/lib/digits';
 import type { Locale } from '@/i18n/config';
 
-const PHONE_RE = /^01\d{9}$/;
-const OTP_LENGTH = 6;
+const PHONE_MIN = 11;
+const CODE_LENGTH = 6;
 const RESEND_SECONDS = 60;
 
-/**
- * Demo phone+OTP login. OTP is fixed (123456). After a successful login the
- * user is sent back to `?next=<path>` so a gated booking continues where it
- * stopped.
- */
+type Mode = 'login' | 'register' | 'forgot-phone' | 'forgot-code';
+
+type FieldErrors = Partial<Record<'name' | 'phone' | 'password' | 'confirm' | 'code', string>>;
+
+/** Phone+password login with register and forgot-password flows (demo auth). */
 export function LoginView() {
   const t = useTranslations('login');
-  const tCommon = useTranslations('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const locale = useLocale() as Locale;
 
   const nextPath = searchParams.get('next') || '/my-appointments';
 
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [mode, setMode] = useState<Mode>('login');
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [code, setCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
-  const otpRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // Already logged in? Straight through.
@@ -53,57 +63,126 @@ export function LoginView() {
     return () => clearInterval(timer);
   }, [resendIn]);
 
-  const sendOtp = async () => {
-    if (!PHONE_RE.test(phone.trim())) {
-      setError(t('phoneInvalid'));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    // Demo: any valid number "receives" the fixed code after a short pause.
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    setStep('otp');
-    setResendIn(RESEND_SECONDS);
-    setBusy(false);
-    setTimeout(() => otpRef.current?.focus(), 50);
+  const clearForm = (keepPhone = false) => {
+    setName('');
+    if (!keepPhone) setPhone('');
+    setPassword('');
+    setConfirm('');
+    setCode('');
+    setErrors({});
   };
 
-  const verify = async () => {
-    if (otp.replace(/\D/g, '').length !== OTP_LENGTH) {
-      setError(t('otpInvalid'));
-      return;
-    }
+  const phoneValid = BD_PHONE_RE.test(phone.trim());
+
+  const submitLogin = async () => {
+    const next: FieldErrors = {};
+    if (!phoneValid) next.phone = t('phoneInvalid');
+    if (!passwordIsValid(password)) next.password = t('passwordInvalid');
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
     setBusy(true);
-    setError(null);
-    const user = await login(phone.trim(), otp.replace(/\D/g, ''));
+    const user = await login(phone.trim(), password);
     setBusy(false);
     if (!user) {
-      setError(t('otpInvalid'));
+      setErrors({ password: t('loginFailed') });
       return;
     }
     toast.success(t('loginSuccess'));
     router.replace(nextPath);
   };
 
+  const submitRegister = async () => {
+    const next: FieldErrors = {};
+    if (name.trim().length < 2) next.name = t('nameInvalid');
+    if (!phoneValid) next.phone = t('phoneInvalid');
+    if (!passwordIsValid(password)) next.password = t('passwordInvalid');
+    if (confirm !== password) next.confirm = t('passwordsMismatch');
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    setBusy(true);
+    const result = await register(phone.trim(), name, password);
+    setBusy(false);
+    if ('error' in result) {
+      setErrors({ phone: t('phoneRegistered') });
+      return;
+    }
+    toast.success(t('loginSuccess'));
+    router.replace(nextPath);
+  };
+
+  const submitForgotPhone = async () => {
+    if (!phoneValid) {
+      setErrors({ phone: t('phoneInvalid') });
+      return;
+    }
+    setBusy(true);
+    const exists = await requestPasswordReset(phone.trim());
+    setBusy(false);
+    if (!exists) {
+      setErrors({ phone: t('noAccount') });
+      return;
+    }
+    // Demo: the fixed code "arrives" after the pause above.
+    setMode('forgot-code');
+    setResendIn(RESEND_SECONDS);
+    setErrors({});
+  };
+
+  const submitReset = async () => {
+    const next: FieldErrors = {};
+    if (code.length !== CODE_LENGTH) next.code = t('codeInvalid');
+    if (!passwordIsValid(password)) next.password = t('passwordInvalid');
+    if (confirm !== password) next.confirm = t('passwordsMismatch');
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    setBusy(true);
+    const ok = await resetPassword(phone.trim(), code, password);
+    setBusy(false);
+    if (!ok) {
+      setErrors({ code: t('codeInvalid') });
+      return;
+    }
+    toast.success(t('resetSuccess'));
+    clearForm(true);
+    setResendIn(0);
+    setMode('login');
+  };
+
+  const heading =
+    mode === 'login'
+      ? t('title')
+      : mode === 'register'
+        ? t('createAccountTitle')
+        : t('forgotTitle');
+  const subtitle =
+    mode === 'login'
+      ? t('subtitle')
+      : mode === 'register'
+        ? t('createAccountSubtitle')
+        : t('forgotSubtitle');
+
   return (
     <div className="mx-auto max-w-md px-4 py-10 sm:py-14">
       <Card>
         <CardContent className="p-6 sm:p-8">
-          <h1 className="text-xl font-bold text-navy dark:text-foreground sm:text-2xl">{t('title')}</h1>
-          <p className="mt-2 text-sm text-muted">{t('subtitle')}</p>
+          <h1 className="text-xl font-bold text-navy dark:text-foreground sm:text-2xl">{heading}</h1>
+          <p className="mt-2 text-sm text-muted">{subtitle}</p>
 
-          {step === 'phone' ? (
+          {mode === 'login' ? (
             <form
               className="mt-6 space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                void sendOtp();
+                void submitLogin();
               }}
             >
               <Input
                 label={t('phoneLabel')}
                 hint={t('phoneHint')}
-                error={error ?? undefined}
+                error={errors.phone}
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel"
@@ -111,50 +190,231 @@ export function LoginView() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 leftIcon={<Phone className="size-4" aria-hidden />}
-                maxLength={11}
+                maxLength={PHONE_MIN}
+                required
+              />
+              <PasswordInput
+                label={t('passwordLabel')}
+                error={errors.password}
+                value={password}
+                onChange={setPassword}
+                show={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+                showLabel={t('showPassword')}
+                hideLabel={t('hidePassword')}
+                autoComplete="current-password"
                 required
               />
               <Button type="submit" variant="primary" fullWidth loading={busy}>
-                {busy ? t('sending') : t('sendOtp')}
+                {busy ? t('loggingIn') : t('loginBtn')}
               </Button>
+              <div className="flex items-center justify-between text-sm">
+                <button
+                  type="button"
+                  className="font-medium text-primary-strong transition-colors hover:text-primary dark:text-primary"
+                  onClick={() => {
+                    clearForm(true);
+                    setMode('forgot-phone');
+                  }}
+                >
+                  {t('forgotPassword')}
+                </button>
+                <button
+                  type="button"
+                  className="text-muted transition-colors hover:text-foreground"
+                  onClick={() => {
+                    clearForm(true);
+                    setMode('register');
+                  }}
+                >
+                  {t('createAccount')}
+                </button>
+              </div>
             </form>
-          ) : (
+          ) : null}
+
+          {mode === 'register' ? (
             <form
               className="mt-6 space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                void verify();
+                void submitRegister();
+              }}
+            >
+              <Input
+                label={t('nameLabel')}
+                error={errors.name}
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                leftIcon={<UserRound className="size-4" aria-hidden />}
+                required
+              />
+              <Input
+                label={t('phoneLabel')}
+                hint={t('phoneHint')}
+                error={errors.phone}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="01XXXXXXXXX"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                leftIcon={<Phone className="size-4" aria-hidden />}
+                maxLength={PHONE_MIN}
+                required
+              />
+              <PasswordInput
+                label={t('passwordLabel')}
+                hint={t('passwordHint')}
+                error={errors.password}
+                value={password}
+                onChange={setPassword}
+                show={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+                showLabel={t('showPassword')}
+                hideLabel={t('hidePassword')}
+                autoComplete="new-password"
+                required
+              />
+              <PasswordInput
+                label={t('confirmPasswordLabel')}
+                error={errors.confirm}
+                value={confirm}
+                onChange={setConfirm}
+                show={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+                showLabel={t('showPassword')}
+                hideLabel={t('hidePassword')}
+                autoComplete="new-password"
+                required
+              />
+              <Button type="submit" variant="primary" fullWidth loading={busy}>
+                {busy ? t('registering') : t('registerBtn')}
+              </Button>
+              <div className="text-center text-sm">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 text-muted transition-colors hover:text-foreground"
+                  onClick={() => {
+                    clearForm(true);
+                    setMode('login');
+                  }}
+                >
+                  <ArrowLeft aria-hidden className="size-4" />
+                  {t('haveAccount')}
+                </button>
+              </div>
+            </form>
+          ) : null}
+
+          {mode === 'forgot-phone' ? (
+            <form
+              className="mt-6 space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitForgotPhone();
+              }}
+            >
+              <Input
+                label={t('phoneLabel')}
+                hint={t('phoneHint')}
+                error={errors.phone}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="01XXXXXXXXX"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                leftIcon={<Phone className="size-4" aria-hidden />}
+                maxLength={PHONE_MIN}
+                required
+              />
+              <Button type="submit" variant="primary" fullWidth loading={busy}>
+                {busy ? t('sending') : t('sendCode')}
+              </Button>
+              <div className="text-center text-sm">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 text-muted transition-colors hover:text-foreground"
+                  onClick={() => {
+                    clearForm(true);
+                    setResendIn(0);
+                    setMode('login');
+                  }}
+                >
+                  <ArrowLeft aria-hidden className="size-4" />
+                  {t('loginBtn')}
+                </button>
+              </div>
+            </form>
+          ) : null}
+
+          {mode === 'forgot-code' ? (
+            <form
+              className="mt-6 space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitReset();
               }}
             >
               <p aria-live="polite" className="text-sm text-foreground">
-                {t('otpSent', { phone: formatDigits(phone, locale) })}
+                {t('codeSent', { phone: formatDigits(phone, locale) })}
               </p>
               <Input
-                ref={otpRef}
-                label={t('otpLabel')}
-                hint={t('otpHint')}
-                error={error ?? undefined}
+                label={t('codeLabel')}
+                hint={t('codeHint')}
+                error={errors.code}
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="••••••"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))}
                 leftIcon={<KeyRound className="size-4" aria-hidden />}
-                maxLength={OTP_LENGTH}
+                maxLength={CODE_LENGTH}
+                required
+              />
+              <PasswordInput
+                label={t('newPasswordLabel')}
+                hint={t('passwordHint')}
+                error={errors.password}
+                value={password}
+                onChange={setPassword}
+                show={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+                showLabel={t('showPassword')}
+                hideLabel={t('hidePassword')}
+                autoComplete="new-password"
+                required
+              />
+              <PasswordInput
+                label={t('confirmNewPasswordLabel')}
+                error={errors.confirm}
+                value={confirm}
+                onChange={setConfirm}
+                show={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+                showLabel={t('showPassword')}
+                hideLabel={t('hidePassword')}
+                autoComplete="new-password"
                 required
               />
               <Button type="submit" variant="primary" fullWidth loading={busy}>
-                {busy ? t('verifying') : t('verify')}
+                {busy ? t('resetting') : t('resetBtn')}
               </Button>
               <div className="flex items-center justify-between text-sm">
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 text-muted transition-colors hover:text-foreground"
                   onClick={() => {
-                    setStep('phone');
-                    setOtp('');
-                    setError(null);
+                    setCode('');
+                    setPassword('');
+                    setConfirm('');
+                    setErrors({});
+                    setResendIn(0);
+                    setMode('forgot-phone');
                   }}
                 >
                   <ArrowLeft aria-hidden className="size-4" />
@@ -168,23 +428,74 @@ export function LoginView() {
                   <button
                     type="button"
                     className="font-medium text-primary-strong transition-colors hover:text-primary dark:text-primary"
-                    onClick={() => {
-                      setResendIn(RESEND_SECONDS);
-                      setError(null);
-                    }}
+                    onClick={() => setResendIn(RESEND_SECONDS)}
                   >
                     {t('resend')}
                   </button>
                 )}
               </div>
             </form>
-          )}
+          ) : null}
 
           <p className="mt-6 border-t border-border pt-4 text-center text-xs text-muted">
-            {tCommon('appName')} — {t('otpHint')}
+            <Lock aria-hidden className="mr-1 inline size-3 align-[-2px]" />
+            {t('demoNote')}
           </p>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** Password field with a show/hide toggle button inside the input. */
+function PasswordInput({
+  label,
+  hint,
+  error,
+  value,
+  onChange,
+  show,
+  onToggle,
+  showLabel,
+  hideLabel,
+  autoComplete,
+  required,
+}: {
+  label: string;
+  hint?: string;
+  error?: string;
+  value: string;
+  onChange: (value: string) => void;
+  show: boolean;
+  onToggle: () => void;
+  showLabel: string;
+  hideLabel: string;
+  autoComplete: string;
+  required?: boolean;
+}) {
+  return (
+    <div className="relative">
+      <Input
+        label={label}
+        hint={hint}
+        error={error}
+        type={show ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        leftIcon={<Lock className="size-4" aria-hidden />}
+        className="pr-11"
+        required={required}
+      />
+      <button
+        type="button"
+        aria-label={show ? hideLabel : showLabel}
+        aria-pressed={show}
+        onClick={onToggle}
+        className="absolute right-2 top-[38px] rounded-lg p-2 text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {show ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+      </button>
     </div>
   );
 }

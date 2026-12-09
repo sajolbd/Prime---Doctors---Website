@@ -37,7 +37,6 @@ const LS_DOCTOR_OVERRIDES = 'pd_doctor_overrides';
 const LS_SPECIALITY_OVERRIDES = 'pd_speciality_overrides';
 const LS_SYMPTOM_OVERRIDES = 'pd_symptom_overrides';
 const LS_COMMISSION_OVERRIDES = 'pd_commission_overrides';
-const DEMO_OTP = '123456';
 
 function delay(ms = 350): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -369,16 +368,92 @@ function writeAppointments(list: Appointment[]): void {
 }
 
 // ---------------------------------------------------------------------------
-// Demo auth (phone + OTP 123456)
+// Demo auth (phone + password). Passwords use a trivial demo hash — replace
+// with bcrypt (or similar) server-side hashing when the real backend lands.
 // ---------------------------------------------------------------------------
 
-export async function login(phone: string, otp: string): Promise<DemoUser | null> {
+const LS_ACCOUNTS = 'pd_accounts';
+const DEMO_OTP = '123456';
+const PASSWORD_MIN = 6;
+
+export const BD_PHONE_RE = /^01\d{9}$/;
+
+interface DemoAccount {
+  phone: string;
+  name: string;
+  passwordHash: string;
+}
+
+/** djb2-style hash, hex-encoded. Demo only — never use for real credentials. */
+function hashPassword(password: string): string {
+  let hash = 5381;
+  for (let i = 0; i < password.length; i += 1) {
+    hash = ((hash << 5) + hash + password.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function readAccounts(): DemoAccount[] {
+  if (typeof window === 'undefined') return [];
+  const raw = window.localStorage.getItem(LS_ACCOUNTS);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as DemoAccount[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAccounts(accounts: DemoAccount[]): void {
+  window.localStorage.setItem(LS_ACCOUNTS, JSON.stringify(accounts));
+}
+
+export function passwordIsValid(password: string): boolean {
+  return password.length >= PASSWORD_MIN;
+}
+
+export async function login(phone: string, password: string): Promise<DemoUser | null> {
   await delay(450);
-  if (otp !== DEMO_OTP) return null;
-  if (!/^01\d{9}$/.test(phone)) return null;
-  const user: DemoUser = { phone };
+  if (!BD_PHONE_RE.test(phone)) return null;
+  const account = readAccounts().find((a) => a.phone === phone);
+  if (!account || account.passwordHash !== hashPassword(password)) return null;
+  const user: DemoUser = { phone: account.phone, name: account.name };
   window.localStorage.setItem(LS_USER, JSON.stringify(user));
   return user;
+}
+
+export async function register(
+  phone: string,
+  name: string,
+  password: string,
+): Promise<{ user: DemoUser } | { error: 'phone_taken' }> {
+  await delay(450);
+  const accounts = readAccounts();
+  if (accounts.some((a) => a.phone === phone)) return { error: 'phone_taken' };
+  const account: DemoAccount = { phone, name: name.trim(), passwordHash: hashPassword(password) };
+  writeAccounts([...accounts, account]);
+  const user: DemoUser = { phone: account.phone, name: account.name };
+  window.localStorage.setItem(LS_USER, JSON.stringify(user));
+  return { user };
+}
+
+/** Demo forgot-password: false when no account exists for the number. */
+export async function requestPasswordReset(phone: string): Promise<boolean> {
+  await delay(450);
+  return readAccounts().some((a) => a.phone === phone);
+}
+
+/** Verifies the demo code (123456) and stores the new password hash. */
+export async function resetPassword(phone: string, code: string, newPassword: string): Promise<boolean> {
+  await delay(450);
+  if (code !== DEMO_OTP) return false;
+  const accounts = readAccounts();
+  const account = accounts.find((a) => a.phone === phone);
+  if (!account) return false;
+  const updated = accounts.map((a) => (a.phone === phone ? { ...a, passwordHash: hashPassword(newPassword) } : a));
+  writeAccounts(updated);
+  return true;
 }
 
 export async function logout(): Promise<void> {

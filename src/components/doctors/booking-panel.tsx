@@ -13,6 +13,7 @@ import {
   Sunrise,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import {
   Badge,
@@ -129,19 +130,24 @@ export function BookingPanel({ doctor }: { doctor: Doctor }) {
   const onSubmit = async (values: FormValues) => {
     if (!selectedDate || !selectedSlot) return;
     setSubmitting(true);
-    const appointment = await createAppointment({
-      doctorId: doctor.id,
-      date: selectedDate,
-      slot: selectedSlot,
-      patientName: values.patientName,
-      phone: values.phone,
-      age: values.age,
-      gender: values.gender,
-      problem: values.problem,
-      mode: 'physical',
-    });
-    setSubmitting(false);
-    setCreated(appointment);
+    try {
+      const appointment = await createAppointment({
+        doctorId: doctor.id,
+        date: selectedDate,
+        slot: selectedSlot,
+        patientName: values.patientName,
+        phone: values.phone,
+        age: values.age,
+        gender: values.gender,
+        problem: values.problem,
+        mode: 'physical',
+      });
+      setCreated(appointment);
+    } catch {
+      toast.error(t('bookingFailed'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetBooking = () => {

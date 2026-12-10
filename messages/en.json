@@ -1,7 +1,7 @@
 {
   "common": {
     "appName": "PrimeDoctors",
-    "bookAppointment": "Book Appointment",
+    "bookAppointment": "Book My Serial",
     "language": "Language",
     "theme": "Theme",
     "themeLight": "Light",
@@ -20,16 +20,16 @@
     "login": "Login",
     "profile": "Profile",
     "logout": "Logout",
-    "bookAppointment": "Book Appointment"
+    "bookAppointment": "Book My Serial"
   },
   "meta": {
     "home": {
-      "title": "Find the Right Doctor for Your Problem",
-      "description": "Describe your problem, get guided to the right specialist, and book a verified doctor's appointment with a confirmed serial."
+      "title": "Tell Us Your Problem — We Find the Best Doctor for You",
+      "description": "Share your problem — our team counsels you, recommends the doctor who fits you best, talks to the doctor on your behalf, and books your serial."
     },
     "howItWorks": {
       "title": "How It Works",
-      "description": "Three simple steps: describe your problem, get matched with the right specialist, and receive your confirmed serial by SMS."
+      "description": "Tell us your problem — our team counsels you, picks the best-fit doctor, talks to the doctor on your behalf, and takes your serial. Four simple steps."
     },
     "privacy": {
       "title": "Privacy Policy",
@@ -46,18 +46,18 @@
   },
   "howItWorks": {
     "title": "How It Works",
-    "subtitle": "From your problem to a confirmed doctor's serial — in four simple steps.",
-    "step1Title": "Describe your problem",
-    "step1Desc": "Type what you are feeling in the chat form — our team replies in real time and guides you to the right type of specialist. Guidance only, never a diagnosis.",
+    "subtitle": "From your problem to a confirmed serial — we do the legwork, in four simple steps.",
+    "step1Title": "Share your problem",
+    "step1Desc": "Tell us what you’re feeling on the website or over live chat — our team listens carefully.",
     "step1Link": "Chat with our team",
-    "step2Title": "Choose a verified doctor",
-    "step2Desc": "See matching BMDC-verified doctors with their degrees, fees, chamber location, and next available slot. Filter by speciality, area, fee range, gender, or language.",
-    "step2Link": "Browse doctors",
-    "step3Title": "Request your appointment",
-    "step3Desc": "Fill a short form with your name, phone, and preferred date and slot, then pay at the chamber.",
-    "step3Link": "Find a doctor",
-    "step4Title": "Get your confirmed serial",
-    "step4Desc": "Our team confirms the appointment with the doctor and sends your serial number with date and chamber address by SMS and WhatsApp. Track or cancel anytime from My appointments.",
+    "step2Title": "We pick your best-fit doctor",
+    "step2Desc": "We counsel you, then match your problem against BMDC-verified doctors — degrees, fees, chamber location, and open slots — and share the one who fits you best.",
+    "step2Link": "Browse yourself too",
+    "step3Title": "We take your serial, on your behalf",
+    "step3Desc": "We talk to the doctor’s side for you and get the serial booked — no forms to fight with, no standing in line. You pay at the chamber.",
+    "step3Link": "See the doctors",
+    "step4Title": "Your serial arrives by SMS",
+    "step4Desc": "Serial number, date, and chamber address reach you by SMS and WhatsApp. Track or cancel anytime from My appointments — you just show up.",
     "step4Link": "View my appointments",
     "trustTitle": "Why patients trust PrimeDoctors",
     "trust1Title": "BMDC-verified doctors",
@@ -72,12 +72,12 @@
     "counselDesc": "Chat live with our team — tell us your problem and we guide you to the right type of specialist. It is guidance, not a diagnosis — for emergencies call 999 or go to the nearest hospital.",
     "counselCta": "Start live chat",
     "ctaTitle": "Ready to see a doctor?",
-    "ctaDesc": "Describe your problem and book a verified doctor's appointment with a confirmed serial.",
+    "ctaDesc": "Tell us your problem — we find the best doctor and take your serial.",
     "ctaFind": "Find your doctor",
-    "ctaBook": "Book appointment"
+    "ctaBook": "Book My Serial"
   },
   "footer": {
-    "tagline": "Describe your problem, find the right specialist, and get a confirmed appointment serial.",
+    "tagline": "Tell us your problem — we find the best doctor and take your serial.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "contact": "Contact",
@@ -89,8 +89,8 @@
   },
   "home": {
     "hero": {
-      "title": "Doctor appointments, made simple",
-      "subtitle": "Describe your problem or browse verified doctors — we guide you to the right specialist and confirm your serial by SMS.",
+      "title": "Tell us your problem — we’ll take it from there",
+      "subtitle": "Our team listens to you, counsels you on which doctor fits you best, talks to the doctor on your behalf, and takes care of your serial — you just show up.",
       "placeholder": "Describe your problem, e.g. chest pain for 2 days…",
       "search": "Get Suggestion",
       "popularLabel": "Popular:",
@@ -108,13 +108,13 @@
     },
     "how": {
       "title": "How It Works",
-      "subtitle": "Get quality healthcare in just 3 simple steps",
-      "step1Title": "Search Doctor",
-      "step1Desc": "Browse our list of BMDC-verified doctors by specialty, location, or availability.",
-      "step2Title": "Book Appointment",
-      "step2Desc": "Choose a convenient time slot and confirm your booking instantly.",
-      "step3Title": "Get Treatment",
-      "step3Desc": "Visit the doctor at the chamber — our team confirms your serial by SMS/WhatsApp."
+      "subtitle": "From your problem to a confirmed serial — we do the legwork",
+      "step1Title": "Share Your Problem",
+      "step1Desc": "Tell us what you’re feeling on the website or over chat — our team listens carefully.",
+      "step2Title": "We Find Your Best-Fit Doctor",
+      "step2Desc": "We counsel you, compare BMDC-verified doctors, and recommend the one who fits your case best.",
+      "step3Title": "We Take Your Serial",
+      "step3Desc": "We talk to the doctor’s side on your behalf, book the serial, and send the confirmation by SMS/WhatsApp."
     },
     "specialities": {
       "title": "Top Specialisations",
@@ -123,7 +123,7 @@
     },
     "doctors": {
       "title": "Active Doctors",
-      "subtitle": "Book appointments with top verified doctors available for you.",
+      "subtitle": "Verified doctors ready for you — we help you pick the one who fits best.",
       "viewAll": "View all doctors"
     },
     "trust": {
@@ -298,7 +298,8 @@
     "monthNext": "Next month",
     "periodMorning": "Morning",
     "periodAfternoon": "Afternoon",
-    "periodEvening": "Evening"
+    "periodEvening": "Evening",
+    "bookingFailed": "Booking failed. Please try again."
   },
   "myAppointments": {
     "title": "My appointments",
@@ -321,7 +322,6 @@
     "confirmCancel": "Yes, cancel it",
     "cancelledToast": "Appointment cancelled",
     "demoConfirm": "Simulate confirmation",
-    "demoHint": "Demo only: instantly confirm to see the serial view",
     "confirmedToast": "Appointment confirmed — serial assigned"
   },
   "admin": {
@@ -349,7 +349,8 @@
       "roleAdmin": "Admin",
       "roleStaff": "Staff",
       "roleNote": "Staff cannot see commission or income.",
-      "viewSite": "View site"
+      "viewSite": "View site",
+      "cms": "Site content"
     },
     "common": {
       "add": "Add",
@@ -378,7 +379,14 @@
       "cancelTitle": "Cancel this appointment?",
       "cancelDesc": "The patient will keep their record but the visit is cancelled.",
       "yes": "Yes, do it",
-      "keep": "Go back"
+      "keep": "Go back",
+      "delete": "Delete",
+      "deleteConfirmTitle": "Delete this item?",
+      "deleteConfirmDesc": "This cannot be undone.",
+      "deleteDone": "Deleted",
+      "deleteBlocked": "It is in use, so it cannot be deleted.",
+      "deleteFailed": "Could not delete.",
+      "saveFailed": "Could not save."
     },
     "dashboard": {
       "title": "Dashboard",
@@ -459,7 +467,25 @@
       "phone": "Phone",
       "state": "State",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "add": "Add staff",
+      "edit": "Edit staff",
+      "username": "Username",
+      "usernameHint": "Lowercase letters, numbers or dots — used to log in",
+      "usernameLocked": "Username cannot be changed after creation",
+      "usernameTaken": "This username is already taken",
+      "password": "Password",
+      "passwordHint": "At least 6 characters",
+      "passwordKeep": "Leave blank to keep the current password",
+      "activeFlag": "Can log in to the panel",
+      "confirmDelete": "This staff member will lose panel access.",
+      "formError": "Check the highlighted fields (username format, password length).",
+      "created": "Staff member added",
+      "updated": "Staff member updated",
+      "deleted": "Staff member removed",
+      "deleteFailed": "Could not remove staff.",
+      "lastAdmin": "The last active admin cannot be removed",
+      "saveFailed": "Could not save staff."
     },
     "chat": {
       "title": "Live chats",
@@ -476,6 +502,25 @@
       "phoneLabel": "Phone",
       "problemLabel": "Problem",
       "youLabel": "You"
+    },
+    "cms": {
+      "title": "Site content",
+      "subtitle": "Edit homepage hero, announcement banner, contact details and footer text.",
+      "hint": "Leave a field empty to fall back to the default translation.",
+      "sectionHero": "Hero — homepage headline",
+      "sectionBanner": "Announcement banner — homepage strip",
+      "sectionContact": "Contact details — footer",
+      "sectionAbout": "About text — footer",
+      "sectionFooter": "Footer notice — highlight line",
+      "fieldTitleEn": "Title (English)",
+      "fieldTitleBn": "Title (Bangla)",
+      "fieldSubtitleEn": "Subtitle (English)",
+      "fieldSubtitleBn": "Subtitle (Bangla)",
+      "fieldTextEn": "Text (English)",
+      "fieldTextBn": "Text (Bangla)",
+      "fieldPhone": "Phone",
+      "fieldEmail": "Email",
+      "fieldAddress": "Address"
     }
   },
   "placeholder": {
@@ -507,5 +552,153 @@
     "emergencyTitle": "This may be an emergency",
     "emergencyDesc": "Your symptoms need urgent attention. Go to the nearest hospital now or call 999. Do not wait for an online chat.",
     "emergencyEdit": "Edit your problem"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 2026",
+    "intro": "At PrimeDoctors, your trust is the foundation of our work. This policy explains what information we collect, how we use it, and how we keep it safe.",
+    "sections": [
+      {
+        "heading": "What information we collect",
+        "body": [
+          "Your name, mobile number, and password — when you create an account.",
+          "Age, gender, and a description of your problem — so we can counsel you and pick the best-fit doctor.",
+          "Appointment details — the doctor, date, time, and your serial number."
+        ]
+      },
+      {
+        "heading": "How we use your information",
+        "body": [
+          "To understand your problem and choose the doctor who fits you best.",
+          "To talk to the doctor on your behalf and get your serial booked.",
+          "To send your serial number, date, and chamber address by SMS/WhatsApp.",
+          "To improve our service, using the data safely and in aggregate."
+        ]
+      },
+      {
+        "heading": "Who we share it with",
+        "body": [
+          "Only the chamber side of the doctor you choose — the details needed for your booking (name, phone, age, problem).",
+          "We never sell or rent your information to advertisers or any third party."
+        ]
+      },
+      {
+        "heading": "Messages we send",
+        "body": [
+          "We only message you about your serial confirmation and service-critical updates — no spam calls or SMS. You can opt out of any optional messages anytime."
+        ]
+      },
+      {
+        "heading": "How we protect your data",
+        "body": [
+          "All data travels over encrypted connections (HTTPS).",
+          "Passwords are stored hashed — nobody can read them, including us.",
+          "Access to your data is limited to authorised team members only."
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "body": [
+          "You can ask to see your data, correct anything wrong, or delete your account.",
+          "We try to respond to every request within 7 working days."
+        ]
+      },
+      {
+        "heading": "Changes to this policy",
+        "body": [
+          "If this policy changes, the new version will appear on this page — with a clear notice for any major change."
+        ]
+      },
+      {
+        "heading": "Questions?",
+        "body": [
+          "Write to support@primedoctors.example or call the number in the footer — we are happy to explain anything about your privacy."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "updated": "Last updated: December 2026",
+    "intro": "Please read these terms before using PrimeDoctors. By using the site you agree to them.",
+    "sections": [
+      {
+        "heading": "What our service is",
+        "body": [
+          "PrimeDoctors is a healthcare support platform — we listen to you, counsel you, pick the doctor who fits your case best, and take your serial/appointment on your behalf.",
+          "We are not doctors — we do not diagnose, prescribe, or treat. Medical decisions always belong to you and your doctor."
+        ]
+      },
+      {
+        "heading": "In an emergency",
+        "body": [
+          "For emergency signs — chest pain, breathing trouble, unconsciousness — do not wait for an appointment. Call 999 or go to the nearest hospital now."
+        ]
+      },
+      {
+        "heading": "Your responsibilities",
+        "body": [
+          "Give correct name, age, phone, and problem details — wrong information can void a booking.",
+          "Be present at the chamber at the time of your confirmed serial."
+        ]
+      },
+      {
+        "heading": "Payment",
+        "body": [
+          "The doctor’s consultation fee is paid directly at the chamber. The platform takes no advance medical payment.",
+          "Counselling and doctor-selection support are currently free."
+        ]
+      },
+      {
+        "heading": "Booking, cancellation, and changes",
+        "body": [
+          "Once your serial is confirmed, we send it by SMS/WhatsApp; you can view or cancel anytime from My appointments.",
+          "A doctor’s illness or an emergency can change a schedule — in that case we arrange an alternative time or doctor for you."
+        ]
+      },
+      {
+        "heading": "Doctors and chambers",
+        "body": [
+          "We check every doctor’s BMDC registration before listing. Still, the quality and outcome of treatment live within the doctor–patient relationship."
+        ]
+      },
+      {
+        "heading": "Limitation of liability",
+        "body": [
+          "We work hard to keep the service available, but cannot guarantee it will never be interrupted.",
+          "The platform is not responsible for medical decisions made after using our guidance — guidance is never a diagnosis."
+        ]
+      },
+      {
+        "heading": "Changes to these terms",
+        "body": [
+          "These terms may be updated when needed — the new version will be published on this page."
+        ]
+      },
+      {
+        "heading": "Questions?",
+        "body": [
+          "Write to support@primedoctors.example about anything in these terms."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Bookings, counselling, or partnership — talk to us about anything.",
+    "phoneLabel": "Phone",
+    "callUs": "Call us",
+    "emailLabel": "Email",
+    "mailUs": "Email us",
+    "addressLabel": "Address",
+    "hoursLabel": "Support hours",
+    "hours": "Every day, 9:00 AM – 10:00 PM",
+    "chatTitle": "Chat with us live",
+    "chatDesc": "Not sure which doctor you need? Tell us your problem on live chat — our team listens and shows you the right path.",
+    "chatCta": "Start live chat",
+    "quickLabel": "Helpful links",
+    "link1": "Find doctors",
+    "link2": "My appointments",
+    "link3": "How it works"
   }
 }

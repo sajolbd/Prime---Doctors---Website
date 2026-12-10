@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui';
+import { getCmsContent } from '@/lib/api';
 import { generateLocaleMetadata } from '@/lib/seo';
 import type { Locale } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
@@ -56,6 +57,9 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
+  // CMS overrides fall back to translation defaults when the backend is unreachable.
+  const cms = await getCmsContent();
+
   return (
     <html
       lang={locale}
@@ -68,7 +72,7 @@ export default async function LocaleLayout({
             <div className="flex min-h-dvh flex-col">
               <Navbar />
               <main className="flex-1">{children}</main>
-              <Footer />
+              <Footer cms={cms} />
             </div>
             <Toaster />
           </NextIntlClientProvider>

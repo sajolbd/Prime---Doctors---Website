@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, CardContent, Checkbox, Input, Modal, Select, SkeletonCards } from '@/components/ui';
-import { getSpecialities, getSymptoms, upsertSymptom } from '@/lib/api';
+import { deleteSymptom, getSpecialities, getSymptoms, upsertSymptom } from '@/lib/api';
 import { pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
 import type { Speciality, Symptom } from '@/types';
@@ -28,6 +28,8 @@ export function AdminSymptoms() {
   const [editing, setEditing] = useState<{ original: Symptom | null; form: SymptomForm } | null>(null);
   const [formError, setFormError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState<Symptom | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const load = useCallback(async () => {
     const [symptoms, specs] = await Promise.all([getSymptoms(), getSpecialities()]);
@@ -68,17 +70,37 @@ export function AdminSymptoms() {
       return;
     }
     setBusy(true);
-    await upsertSymptom({
-      id: editing.original?.id ?? `sym-user-${Math.random().toString(36).slice(2, 8)}`,
-      keywords_en: f.keywords_en.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
-      keywords_bn: f.keywords_bn.split(',').map((s) => s.trim()).filter(Boolean),
-      specialityId: f.specialityId,
-      emergency: f.emergency,
-    });
-    setBusy(false);
-    setEditing(null);
-    toast.success(tc('savedToast'));
-    void load();
+    try {
+      await upsertSymptom({
+        id: editing.original?.id ?? `sym-user-${Math.random().toString(36).slice(2, 8)}`,
+        keywords_en: f.keywords_en.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+        keywords_bn: f.keywords_bn.split(',').map((s) => s.trim()).filter(Boolean),
+        specialityId: f.specialityId,
+        emergency: f.emergency,
+      });
+      setEditing(null);
+      toast.success(tc('savedToast'));
+      await load();
+    } catch {
+      toast.error(tc('saveFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeSymptom = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      await deleteSymptom(deleting.id);
+      toast.success(tc('deleteDone'));
+      await load();
+    } catch {
+      toast.error(tc('deleteFailed'));
+    } finally {
+      setDeleteBusy(false);
+      setDeleting(null);
+    }
   };
 
   return (
@@ -125,6 +147,10 @@ export function AdminSymptoms() {
                 <Button type="button" variant="outline" size="sm" onClick={() => openEdit(symptom)}>
                   <Pencil aria-hidden className="size-4" />
                   {tc('edit')}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setDeleting(symptom)}>
+                  <Trash2 aria-hidden className="size-4 text-danger" />
+                  <span className="sr-only">{tc('delete')}</span>
                 </Button>
               </CardContent>
             </Card>
@@ -174,6 +200,28 @@ export function AdminSymptoms() {
             />
             {formError ? <p className="text-sm text-danger">{tRequired('required')}</p> : null}
           </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        title={tc('deleteConfirmTitle')}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setDeleting(null)}>
+              {tc('keep')}
+            </Button>
+            <Button type="button" variant="danger" loading={deleteBusy} onClick={() => void removeSymptom()}>
+              {tc('delete')}
+            </Button>
+          </>
+        }
+      >
+        {deleting ? (
+          <p className="text-sm text-muted">
+            {deleting.keywords_en.join(', ')} — {tc('deleteConfirmDesc')}
+          </p>
         ) : null}
       </Modal>
     </div>

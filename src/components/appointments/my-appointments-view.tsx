@@ -177,19 +177,15 @@ export function MyAppointmentsView() {
                 </div>
 
                 <div className="flex flex-row items-center justify-between gap-3 border-t border-border pt-4 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                  {appointment.status === 'confirmed' || appointment.status === 'completed' ? (
-                    <div className="text-right">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted">{t('serialLabel')}</p>
-                      <p
-                        aria-label={t('serialLabel')}
-                        className="text-4xl font-extrabold leading-none text-primary-strong dark:text-primary"
-                      >
-                        {formatDigits(appointment.serial, locale)}
-                      </p>
-                    </div>
-                  ) : appointment.status === 'pending' ? (
-                    <p className="max-w-44 text-right text-xs text-muted">{t('serialNote')}</p>
-                  ) : null}
+                  <div className="text-right">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted">{t('serialLabel')}</p>
+                    <p
+                      aria-label={t('serialLabel')}
+                      className="text-4xl font-extrabold leading-none text-primary-strong dark:text-primary"
+                    >
+                      {formatDigits(appointment.serial, locale)}
+                    </p>
+                  </div>
 
                   {appointment.status === 'pending' ? (
                     <div className="flex flex-col items-stretch gap-1 sm:items-end">
@@ -228,9 +224,6 @@ export function MyAppointmentsView() {
           );
         })}
 
-        {sorted.length > 0 ? (
-          <p className="pb-2 text-center text-xs text-muted">{t('demoHint')}</p>
-        ) : null}
       </div>
 
       <Modal

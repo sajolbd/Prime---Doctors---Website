@@ -8,6 +8,7 @@ import {
   ChartBar,
   ClipboardList,
   ExternalLink,
+  FileText,
   HeartPulse,
   LogOut,
   MessagesSquare,
@@ -29,6 +30,7 @@ const NAV: { href: string; labelKey: string; icon: typeof ChartBar }[] = [
   { href: '/admin/symptoms', labelKey: 'symptoms', icon: ClipboardList },
   { href: '/admin/reports', labelKey: 'reports', icon: Users },
   { href: '/admin/staff', labelKey: 'staff', icon: UserRound },
+  { href: '/admin/cms', labelKey: 'cms', icon: FileText },
   { href: '/admin/chats', labelKey: 'chats', icon: MessagesSquare },
 ];
 

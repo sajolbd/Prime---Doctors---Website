@@ -1,9 +1,12 @@
 import { Link } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Stethoscope } from 'lucide-react';
+import type { CmsContent } from '@/lib/api';
+import type { Locale } from '@/i18n/config';
 
-export function Footer() {
+export function Footer({ cms }: { cms?: CmsContent }) {
   const t = useTranslations('footer');
+  const locale = useLocale() as Locale;
   const year = new Date().getFullYear();
 
   const links = [
@@ -11,6 +14,12 @@ export function Footer() {
     { href: '/terms', label: t('terms') },
     { href: '/contact', label: t('contact') },
   ];
+
+  const tagline = cms?.about?.[locale === 'bn' ? 'text_bn' : 'text_en'] || t('tagline');
+  const cmsPhone = cms?.contact?.phone?.trim();
+  const cmsEmail = cms?.contact?.email?.trim();
+  const cmsAddress = cms?.contact?.address?.trim();
+  const notice = cms?.footer?.[locale === 'bn' ? 'text_bn' : 'text_en']?.trim();
 
   return (
     <footer className="border-t border-border bg-sidebar">
@@ -26,7 +35,7 @@ export function Footer() {
                 <span className="text-navy dark:text-foreground">Doctors</span>
               </span>
             </div>
-            <p className="mt-3 max-w-xs text-sm text-muted">{t('tagline')}</p>
+            <p className="mt-3 max-w-xs text-sm text-muted">{tagline}</p>
           </div>
 
           <nav aria-label="Footer" className="flex flex-col gap-2">
@@ -43,16 +52,26 @@ export function Footer() {
 
           <div className="flex flex-col gap-2 text-sm">
             <h2 className="font-semibold text-navy dark:text-foreground">{t('contact')}</h2>
-            <a href="tel:+8801700000000" className="w-fit text-foreground transition-colors hover:text-primary">
-              {t('contactPhone')}
+            {cmsAddress ? <p className="text-muted">{cmsAddress}</p> : null}
+            <a
+              href={`tel:${(cmsPhone || '+8801700000000').replace(/[^\d+]/g, '')}`}
+              className="w-fit text-foreground transition-colors hover:text-primary"
+            >
+              {cmsPhone || t('contactPhone')}
             </a>
-            <a href="mailto:support@primedoctors.example" className="w-fit text-foreground transition-colors hover:text-primary">
-              {t('contactEmail')}
+            <a
+              href={`mailto:${cmsEmail || 'support@primedoctors.example'}`}
+              className="w-fit text-foreground transition-colors hover:text-primary"
+            >
+              {cmsEmail || t('contactEmail')}
             </a>
           </div>
         </div>
 
         <div className="mt-8 border-t border-border pt-6">
+          {notice ? (
+            <p className="mb-4 rounded-xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary">{notice}</p>
+          ) : null}
           <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{t('disclaimer')}</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted">© {year} PrimeDoctors. {t('rights')}</p>

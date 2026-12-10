@@ -11,7 +11,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { getDoctors, getSpecialities, popularSymptoms } from '@/lib/api';
+import { getDoctors, getCmsContent, getSpecialities, popularSymptoms } from '@/lib/api';
 import { specialityIcon } from '@/lib/icons';
 import { formatNumber } from '@/lib/digits';
 import { pickName } from '@/lib/utils';
@@ -37,12 +37,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations('home');
   const activeLocale = (await getLocale()) as Locale;
 
-  const [specialities, symptoms, doctorsPage] = await Promise.all([
+  const [specialities, symptoms, doctorsPage, cms] = await Promise.all([
     getSpecialities(),
-    Promise.resolve(popularSymptoms()),
+    popularSymptoms(),
     getDoctors({ pageSize: 6 }),
+    getCmsContent(),
   ]);
   const specialityById = new Map(specialities.map((s) => [s.id, s]));
+
+  // CMS overrides — empty values fall back to translation defaults.
+  const heroTitle = cms.hero?.[activeLocale === 'bn' ? 'title_bn' : 'title_en']?.trim() || t('hero.title');
+  const heroSubtitle =
+    cms.hero?.[activeLocale === 'bn' ? 'subtitle_bn' : 'subtitle_en']?.trim() || t('hero.subtitle');
+  const bannerText = cms.banner?.[activeLocale === 'bn' ? 'text_bn' : 'text_en']?.trim() ?? '';
 
   const chips: SymptomChip[] = symptoms.map((s) => ({
     id: s.id,
@@ -62,13 +69,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <div>
+      {/* Announcement banner (CMS) */}
+      {bannerText ? (
+        <div className="bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground">
+          {bannerText}
+        </div>
+      ) : null}
+
       {/* Hero */}
       <section className="border-b border-border bg-primary-soft/50">
         <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
           <h1 className="text-center text-3xl font-bold text-navy dark:text-foreground sm:text-4xl">
-            {t('hero.title')}
+            {heroTitle}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-center text-muted">{t('hero.subtitle')}</p>
+          <p className="mx-auto mt-3 max-w-xl text-center text-muted">{heroSubtitle}</p>
           <div className="mt-8">
             <HeroSearch chips={chips} />
           </div>

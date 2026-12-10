@@ -134,6 +134,7 @@ export interface DemoStaff {
   role: AdminRole;
   phone: string;
   active: boolean;
+  username?: string;
 }
 
 export interface ChatMessage {

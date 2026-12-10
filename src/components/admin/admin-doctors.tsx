@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, Pencil, Plus } from 'lucide-react';
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge, Button, Card, CardContent, Input, Modal, Select, SkeletonCards } from '@/components/ui';
-import { getAdmin, getCommissions, getDoctors, getSpecialities, setCommission, upsertDoctor } from '@/lib/api';
+import { deleteDoctor, getAdmin, getCommissions, getDoctors, getSpecialities, setCommission, upsertDoctor } from '@/lib/api';
 import { formatBdt, formatDigits } from '@/lib/digits';
 import { pickName } from '@/lib/utils';
 import type { Locale } from '@/i18n/config';
@@ -104,6 +104,8 @@ export function AdminDoctors() {
   const [editing, setEditing] = useState<{ doctor: Doctor | null; form: DoctorForm } | null>(null);
   const [formError, setFormError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState<Doctor | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   useEffect(() => {
     void getAdmin().then((admin) => setRole(admin?.role ?? 'staff'));
@@ -141,9 +143,32 @@ export function AdminDoctors() {
     const raw = commissionDraft[doctorId];
     const percent = Number(raw);
     if (!Number.isFinite(percent) || percent < 0 || percent > 90) return;
-    await setCommission(doctorId, percent);
-    setCommissions((map) => ({ ...map, [doctorId]: percent }));
-    toast.success(tc('savedToast'));
+    try {
+      await setCommission(doctorId, percent);
+      setCommissions((map) => ({ ...map, [doctorId]: percent }));
+      toast.success(tc('savedToast'));
+    } catch {
+      toast.error(tc('saveFailed'));
+    }
+  };
+
+  const removeDoctor = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      const ok = await deleteDoctor(deleting.id);
+      if (!ok) {
+        toast.error(tc('deleteBlocked'));
+      } else {
+        toast.success(tc('deleteDone'));
+        await load();
+      }
+    } catch {
+      toast.error(tc('deleteFailed'));
+    } finally {
+      setDeleteBusy(false);
+      setDeleting(null);
+    }
   };
 
   const save = async () => {
@@ -181,11 +206,16 @@ export function AdminDoctors() {
       bio_en: f.bio_en.trim(),
       bio_bn: f.bio_bn.trim(),
     };
-    await upsertDoctor(doctor);
-    setBusy(false);
-    setEditing(null);
-    toast.success(tc('savedToast'));
-    void load();
+    try {
+      await upsertDoctor(doctor);
+      setEditing(null);
+      toast.success(tc('savedToast'));
+      await load();
+    } catch {
+      toast.error(tc('saveFailed'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -248,6 +278,10 @@ export function AdminDoctors() {
                 <Button type="button" variant="outline" size="sm" onClick={() => openEdit(doctor)}>
                   <Pencil aria-hidden className="size-4" />
                   {tc('edit')}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setDeleting(doctor)}>
+                  <Trash2 aria-hidden className="size-4 text-danger" />
+                  <span className="sr-only">{tc('delete')}</span>
                 </Button>
               </div>
             </CardContent>
@@ -438,6 +472,28 @@ export function AdminDoctors() {
 
             {formError ? <p className="text-sm text-danger">{t('required')}</p> : null}
           </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        title={tc('deleteConfirmTitle')}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setDeleting(null)}>
+              {tc('keep')}
+            </Button>
+            <Button type="button" variant="danger" loading={deleteBusy} onClick={() => void removeDoctor()}>
+              {tc('delete')}
+            </Button>
+          </>
+        }
+      >
+        {deleting ? (
+          <p className="text-sm text-muted">
+            {pickName(deleting, locale)} — {tc('deleteConfirmDesc')}
+          </p>
         ) : null}
       </Modal>
     </div>

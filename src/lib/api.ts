@@ -25,7 +25,12 @@ import type {
  * UI did not have to change.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+// NEXT_PUBLIC_API_URL overrides the backend origin (set locally in .env.local).
+// On Vercel without it, fall back to the deployed backend so the site works
+// out of the box.
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.VERCEL === '1' ? 'https://prime-doctors-backend.vercel.app' : 'http://localhost:4000');
 
 export class ApiError extends Error {
   readonly status: number;

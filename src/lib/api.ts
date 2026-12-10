@@ -32,6 +32,40 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ??
   (process.env.VERCEL === '1' ? 'https://prime-doctors-backend.vercel.app' : 'http://localhost:4000');
 
+/**
+ * Auth is dual-mode: the backend sets a cookie AND returns the JWT in the
+ * login/register response body. Tokens are kept in localStorage and sent as
+ * an Authorization: Bearer header, so sign-in survives browsers that block
+ * the cross-site cookie (Safari ITP, Brave shields, strict Chrome settings).
+ * Separate keys for the patient and website-admin sessions, mirroring the
+ * backend's two cookie names.
+ */
+const USER_TOKEN_KEY = 'pd_user_token';
+const ADMIN_TOKEN_KEY = 'pd_admin_token';
+
+function readStoredToken(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage unavailable
+  }
+}
+
+function storeToken(key: string, token: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) window.localStorage.setItem(key, token);
+    else window.localStorage.removeItem(key);
+  } catch {
+    // storage unavailable — cookie auth still works
+  }
+}
+
+function tokenKeyForPath(path: string): string {
+  return path.startsWith('/api/admin') ? ADMIN_TOKEN_KEY : USER_TOKEN_KEY;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -61,10 +95,14 @@ async function request<T>(
   options: { method?: string; body?: unknown; query?: Record<string, QueryValue> } = {},
 ): Promise<T> {
   const { method = 'GET', body, query } = options;
+  const headers: Record<string, string> = {};
+  const token = readStoredToken(tokenKeyForPath(path));
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(buildUrl(path, query), {
     method,
     credentials: 'include',
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(15_000),
     cache: 'no-store',
@@ -234,10 +272,11 @@ export function passwordIsValid(password: string): boolean {
 
 export async function login(phone: string, password: string): Promise<DemoUser | null> {
   return softRequest<DemoUser | null>(null, async () => {
-    const data = await request<{ user: DemoUser }>('/api/auth/login', {
+    const data = await request<{ user: DemoUser; token?: string }>('/api/auth/login', {
       method: 'POST',
       body: { phone, password },
     });
+    if (data.token) storeToken(USER_TOKEN_KEY, data.token);
     return data.user;
   });
 }
@@ -248,10 +287,11 @@ export async function register(
   password: string,
 ): Promise<{ user: DemoUser } | { error: 'phone_taken' }> {
   try {
-    const data = await request<{ user: DemoUser }>('/api/auth/register', {
+    const data = await request<{ user: DemoUser; token?: string }>('/api/auth/register', {
       method: 'POST',
       body: { phone, name, password },
     });
+    if (data.token) storeToken(USER_TOKEN_KEY, data.token);
     return { user: data.user };
   } catch (error) {
     if (error instanceof ApiError && error.code === 'phone_taken') return { error: 'phone_taken' };
@@ -280,14 +320,19 @@ export async function resetPassword(phone: string, code: string, newPassword: st
 }
 
 export async function logout(): Promise<void> {
+  storeToken(USER_TOKEN_KEY, null);
   await request('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
 }
 
 export async function getCurrentUser(): Promise<DemoUser | null> {
-  return softRequest<DemoUser | null>(null, async () => {
+  const user = await softRequest<DemoUser | null>(null, async () => {
     const data = await request<{ user: DemoUser | null }>('/api/auth/me');
     return data.user;
   });
+  if (!user && readStoredToken(USER_TOKEN_KEY)) {
+    storeToken(USER_TOKEN_KEY, null); // stale token — drop it
+  }
+  return user;
 }
 
 // ---------------------------------------------------------------------------
@@ -296,10 +341,11 @@ export async function getCurrentUser(): Promise<DemoUser | null> {
 
 export async function adminLogin(username: string, password: string): Promise<AdminUser | null> {
   return softRequest<AdminUser | null>(null, async () => {
-    const data = await request<{ user: AdminUser }>('/api/admin/login', {
+    const data = await request<{ user: AdminUser; token?: string }>('/api/admin/login', {
       method: 'POST',
       body: { username, password },
     });
+    if (data.token) storeToken(ADMIN_TOKEN_KEY, data.token);
     return data.user;
   });
 }
@@ -309,6 +355,9 @@ export async function getAdmin(): Promise<AdminUser | null> {
     const data = await request<{ user: AdminUser | null }>('/api/admin/me');
     return data.user;
   });
+  if (!user && readStoredToken(ADMIN_TOKEN_KEY)) {
+    storeToken(ADMIN_TOKEN_KEY, null); // stale token — drop it
+  }
   if (!user) return null;
   if (typeof window !== 'undefined') {
     const demoRole = window.sessionStorage.getItem('pd_admin_role_demo');
@@ -318,6 +367,7 @@ export async function getAdmin(): Promise<AdminUser | null> {
 }
 
 export async function adminLogout(): Promise<void> {
+  storeToken(ADMIN_TOKEN_KEY, null);
   if (typeof window !== 'undefined') {
     try {
       window.sessionStorage.removeItem('pd_admin_role_demo');

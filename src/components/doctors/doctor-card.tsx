@@ -1,7 +1,7 @@
 import { BadgeCheck, Clock, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Badge, Button, Card, CardContent } from '@/components/ui';
 import { nextAvailableDate } from '@/lib/api';
 import { formatDate, todayISO } from '@/lib/date';

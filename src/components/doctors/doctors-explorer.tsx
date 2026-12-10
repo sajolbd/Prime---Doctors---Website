@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Info, ListFilter, RotateCcw, SearchX } from 'lucide-react';
 import { Button, Drawer, EmptyState, Pagination, Select, SkeletonCards } from '@/components/ui';

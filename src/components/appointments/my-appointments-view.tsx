@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, CircleAlert, MapPin, SearchX, Video } from 'lucide-react';
 import { toast } from 'sonner';

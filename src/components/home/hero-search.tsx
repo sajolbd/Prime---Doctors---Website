@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2, PhoneCall, Search, Siren } from 'lucide-react';
 import { suggestSpeciality } from '@/lib/api';

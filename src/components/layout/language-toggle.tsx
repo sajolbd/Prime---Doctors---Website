@@ -1,26 +1,27 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
-/** "EN | বাং" toggle. Switching keeps the current path and lets next-intl persist the choice. */
+/** "EN | বাং" toggle. Keeps the current path and search params. */
 export function LanguageToggle() {
   const locale = useLocale();
   const router = useRouter();
+  // next-intl's usePathname is already locale-stripped (/bn/doctors -> /doctors).
   const pathname = usePathname();
   const t = useTranslations('common');
 
   function switchTo(next: string) {
     if (next === locale) return;
-    const segments = pathname.split('/');
-    // Path shape: /{locale}/... — replace the locale segment.
-    if (segments[1] === locale) {
-      segments[1] = next;
-      router.replace(segments.join('/') || `/${next}`);
-    } else {
-      router.replace(`/${next}`);
-    }
+    // next-intl middleware only syncs NEXT_LOCALE on full document loads, so a
+    // client-side switch would otherwise leave a stale cookie and future
+    // middleware redirects (e.g. bare /doctors) would bounce back to English.
+    document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    // Read at click time (not via useSearchParams) so static prerendering
+    // of pages that render this toggle needs no suspense boundary.
+    const query = typeof window === 'undefined' ? '' : window.location.search;
+    router.replace(query ? `${pathname}${query}` : pathname, { locale: next });
   }
 
   return (

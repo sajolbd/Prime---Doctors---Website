@@ -24,12 +24,12 @@
   },
   "meta": {
     "home": {
-      "title": "Tell Us Your Problem — We Find the Best Doctor for You",
-      "description": "Share your problem — our team counsels you, recommends the doctor who fits you best, talks to the doctor on your behalf, and books your serial."
+      "title": "Doctor Matching, Serial Booking & Medical Attendant Service in Bangladesh",
+      "description": "Share your problem — we match you with a BMDC-verified specialist, book your serial, and a trained medical attendant can accompany you from home to hospital and back."
     },
     "howItWorks": {
       "title": "How It Works",
-      "description": "Tell us your problem — our team counsels you, picks the best-fit doctor, talks to the doctor on your behalf, and takes your serial. Four simple steps."
+      "description": "From case intake to post-visit care: doctor selection, serial booking, a background-verified attendant at the hospital, and medicine delivered home. Four simple steps."
     },
     "privacy": {
       "title": "Privacy Policy",
@@ -46,28 +46,28 @@
   },
   "howItWorks": {
     "title": "How It Works",
-    "subtitle": "From your problem to a confirmed serial — we do the legwork, in four simple steps.",
+    "subtitle": "From case intake to post-visit care — we do the legwork, in four simple steps.",
     "step1Title": "Share your problem",
-    "step1Desc": "Tell us what you’re feeling on the website or over live chat — our team listens carefully.",
+    "step1Desc": "Call the hotline, WhatsApp, or use the website — our medical coordinator reviews symptoms and prior history.",
     "step1Link": "Chat with our team",
     "step2Title": "We pick your best-fit doctor",
-    "step2Desc": "We counsel you, then match your problem against BMDC-verified doctors — degrees, fees, chamber location, and open slots — and share the one who fits you best.",
+    "step2Desc": "Fully neutral matching: BMDC-verified specialists at top public hospitals (BSMMU, NICVD, NIOH, Dhaka Medical) or trusted private centers — by your problem and budget.",
     "step2Link": "Browse yourself too",
     "step3Title": "We take your serial, on your behalf",
-    "step3Desc": "We talk to the doctor’s side for you and get the serial booked — no forms to fight with, no standing in line. You pay at the chamber.",
+    "step3Desc": "We book the serial, then a background-checked, first-aid-trained attendant picks the patient up from home, handles registration and diagnostics, and joins the consultation — with live video updates for family abroad.",
     "step3Link": "See the doctors",
     "step4Title": "Your serial arrives by SMS",
-    "step4Desc": "Serial number, date, and chamber address reach you by SMS and WhatsApp. Track or cancel anytime from My appointments — you just show up.",
+    "step4Desc": "Reports collected, medicine delivered home, prescription stored in a digital record, and the next follow-up set as an automatic reminder.",
     "step4Link": "View my appointments",
     "trustTitle": "Why patients trust PrimeDoctors",
-    "trust1Title": "BMDC-verified doctors",
-    "trust1Desc": "Every doctor's registration number is checked before they appear on the platform.",
-    "trust2Title": "Confirmed serial, not a guess",
-    "trust2Desc": "Your serial number is reserved and sent to you before the visit — no waiting-line surprises.",
-    "trust3Title": "Free primary counselling",
-    "trust3Desc": "Not sure which doctor you need? Our team guides you to the right speciality at no cost.",
-    "trust4Title": "Bangla & English support",
-    "trust4Desc": "Describe your problem in your own language and get support the same way.",
+    "trust1Title": "Strict background checks",
+    "trust1Desc": "Every attendant's NID, address, and police clearance are verified before they ever meet a patient.",
+    "trust2Title": "Professionally trained attendants",
+    "trust2Desc": "First aid, basic life support, and elderly patient care — trained under recognized institutions.",
+    "trust3Title": "Zero-broker policy",
+    "trust3Desc": "No commission from any doctor or diagnostic center — we are accountable only to the patient's interest.",
+    "trust4Title": "Emergency SOS protocol",
+    "trust4Desc": "A backup support team stands ready, with the fastest possible ICU and ambulance coordination.",
     "counselTitle": "Not sure which doctor you need?",
     "counselDesc": "Chat live with our team — tell us your problem and we guide you to the right type of specialist. It is guidance, not a diagnosis — for emergencies call 999 or go to the nearest hospital.",
     "counselCta": "Start live chat",
@@ -77,7 +77,7 @@
     "ctaBook": "Book My Serial"
   },
   "footer": {
-    "tagline": "Tell us your problem — we find the best doctor and take your serial.",
+    "tagline": "The right doctor, a confirmed serial, and a trusted companion at the hospital — healthcare navigation without brokers.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "contact": "Contact",
@@ -89,8 +89,8 @@
   },
   "home": {
     "hero": {
-      "title": "Tell us your problem — we’ll take it from there",
-      "subtitle": "Our team listens to you, counsels you on which doctor fits you best, talks to the doctor on your behalf, and takes care of your serial — you just show up.",
+      "title": "Your doctor, your serial, and a trusted companion by your side",
+      "subtitle": "Tell us your problem — we match you with a BMDC-verified specialist without any broker games, book your serial, and a trained medical attendant can take you from home to hospital and safely back.",
       "placeholder": "Describe your problem, e.g. chest pain for 2 days…",
       "search": "Get Suggestion",
       "popularLabel": "Popular:",
@@ -110,11 +110,11 @@
       "title": "How It Works",
       "subtitle": "From your problem to a confirmed serial — we do the legwork",
       "step1Title": "Share Your Problem",
-      "step1Desc": "Tell us what you’re feeling on the website or over chat — our team listens carefully.",
+      "step1Desc": "Tell us what you're feeling on the website, hotline, or WhatsApp — our medical coordinator reviews your symptoms and history.",
       "step2Title": "We Find Your Best-Fit Doctor",
-      "step2Desc": "We counsel you, compare BMDC-verified doctors, and recommend the one who fits your case best.",
-      "step3Title": "We Take Your Serial",
-      "step3Desc": "We talk to the doctor’s side on your behalf, book the serial, and send the confirmation by SMS/WhatsApp."
+      "step2Desc": "Zero commission, fully neutral: we match your problem and budget with a BMDC-verified specialist — at a top public hospital like BSMMU or NICVD, or a trusted private center.",
+      "step3Title": "We Take Your Serial — and Go With You",
+      "step3Desc": "We book the serial for you, and if you want, a background-verified medical attendant takes the patient from home to the hospital and safely back."
     },
     "specialities": {
       "title": "Top Specialisations",
@@ -123,18 +123,18 @@
     },
     "doctors": {
       "title": "Active Doctors",
-      "subtitle": "Verified doctors ready for you — we help you pick the one who fits best.",
+      "subtitle": "Every doctor is BMDC-verified — we recommend neutrally, by your problem and budget.",
       "viewAll": "View all doctors"
     },
     "trust": {
       "title": "Healthcare You Can Trust",
       "subtitle": "We are committed to providing the best healthcare experience",
-      "item1Title": "Verified Doctors",
-      "item1Desc": "All our doctors are BMDC verified with proven expertise and experience.",
-      "item2Title": "Quick Appointments",
-      "item2Desc": "Book appointments instantly with average waiting time under 10 minutes.",
-      "item3Title": "Best Quality Care",
-      "item3Desc": "We uphold the highest standard of medical care for every patient.",
+      "item1Title": "Verified Doctors, Zero Kickback",
+      "item1Desc": "BMDC-verified specialists only — and we take no commission from any doctor or diagnostic center, so every recommendation stays neutral.",
+      "item2Title": "Trusted Medical Attendants",
+      "item2Desc": "Every attendant is background-checked (NID, address, police clearance) and trained in first aid and basic life support.",
+      "item3Title": "Care for NRB Families",
+      "item3Desc": "Your parents' hospital visit with live WhatsApp video updates, digital health records, and medicine delivered home.",
       "item4Title": "24/7 Support",
       "item4Desc": "Round-the-clock medical support and guidance available anytime via chat.",
       "item5Title": "Secure Payments",

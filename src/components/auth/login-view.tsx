@@ -11,6 +11,7 @@ import {
   BD_PHONE_RE,
   getCurrentUser,
   login,
+  normalizeBdPhone,
   passwordIsValid,
   register,
   requestPasswordReset,
@@ -19,7 +20,7 @@ import {
 import { formatDigits } from '@/lib/digits';
 import type { Locale } from '@/i18n/config';
 
-const PHONE_MIN = 11;
+const PHONE_MAX_INPUT = 18;
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 60;
 
@@ -35,8 +36,9 @@ export function LoginView() {
   const locale = useLocale() as Locale;
 
   const nextPath = searchParams.get('next') || '/my-appointments';
+  const initialMode: Mode = searchParams.get('mode') === 'register' ? 'register' : 'login';
 
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -73,7 +75,8 @@ export function LoginView() {
     setErrors({});
   };
 
-  const phoneValid = BD_PHONE_RE.test(phone.trim());
+  const normalizedPhone = normalizeBdPhone(phone);
+  const phoneValid = BD_PHONE_RE.test(normalizedPhone);
 
   const submitLogin = async () => {
     const next: FieldErrors = {};
@@ -83,14 +86,19 @@ export function LoginView() {
     if (Object.keys(next).length > 0) return;
 
     setBusy(true);
-    const user = await login(phone.trim(), password);
-    setBusy(false);
-    if (!user) {
-      setErrors({ password: t('loginFailed') });
-      return;
+    try {
+      const user = await login(normalizedPhone, password);
+      if (!user) {
+        setErrors({ password: t('loginFailed') });
+        return;
+      }
+      toast.success(t('loginSuccess'));
+      router.replace(nextPath);
+    } catch {
+      toast.error(t('loginFailed'));
+    } finally {
+      setBusy(false);
     }
-    toast.success(t('loginSuccess'));
-    router.replace(nextPath);
   };
 
   const submitRegister = async () => {
@@ -103,14 +111,23 @@ export function LoginView() {
     if (Object.keys(next).length > 0) return;
 
     setBusy(true);
-    const result = await register(phone.trim(), name, password);
-    setBusy(false);
-    if ('error' in result) {
-      setErrors({ phone: t('phoneRegistered') });
-      return;
+    try {
+      const result = await register(normalizedPhone, name.trim(), password);
+      if ('error' in result) {
+        if (result.error === 'phone_taken') setErrors({ phone: t('phoneRegistered') });
+        else if (result.error === 'invalid_phone') setErrors({ phone: t('phoneInvalid') });
+        else if (result.error === 'invalid_name') setErrors({ name: t('nameInvalid') });
+        else if (result.error === 'invalid_password') setErrors({ password: t('passwordInvalid') });
+        else toast.error(locale === 'bn' ? 'অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।' : 'Could not create account. Please try again.');
+        return;
+      }
+      toast.success(t('loginSuccess'));
+      router.replace(nextPath);
+    } catch {
+      toast.error(locale === 'bn' ? 'অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।' : 'Could not create account. Please try again.');
+    } finally {
+      setBusy(false);
     }
-    toast.success(t('loginSuccess'));
-    router.replace(nextPath);
   };
 
   const submitForgotPhone = async () => {
@@ -119,16 +136,19 @@ export function LoginView() {
       return;
     }
     setBusy(true);
-    const exists = await requestPasswordReset(phone.trim());
-    setBusy(false);
-    if (!exists) {
-      setErrors({ phone: t('noAccount') });
-      return;
+    try {
+      const exists = await requestPasswordReset(normalizedPhone);
+      if (!exists) {
+        setErrors({ phone: t('noAccount') });
+        return;
+      }
+      // Demo: the fixed code "arrives" after the pause above.
+      setMode('forgot-code');
+      setResendIn(RESEND_SECONDS);
+      setErrors({});
+    } finally {
+      setBusy(false);
     }
-    // Demo: the fixed code "arrives" after the pause above.
-    setMode('forgot-code');
-    setResendIn(RESEND_SECONDS);
-    setErrors({});
   };
 
   const submitReset = async () => {
@@ -140,16 +160,19 @@ export function LoginView() {
     if (Object.keys(next).length > 0) return;
 
     setBusy(true);
-    const ok = await resetPassword(phone.trim(), code, password);
-    setBusy(false);
-    if (!ok) {
-      setErrors({ code: t('codeInvalid') });
-      return;
+    try {
+      const ok = await resetPassword(normalizedPhone, code, password);
+      if (!ok) {
+        setErrors({ code: t('codeInvalid') });
+        return;
+      }
+      toast.success(t('resetSuccess'));
+      clearForm(true);
+      setResendIn(0);
+      setMode('login');
+    } finally {
+      setBusy(false);
     }
-    toast.success(t('resetSuccess'));
-    clearForm(true);
-    setResendIn(0);
-    setMode('login');
   };
 
   const heading =
@@ -191,7 +214,7 @@ export function LoginView() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 leftIcon={<Phone className="size-4" aria-hidden />}
-                maxLength={PHONE_MIN}
+                maxLength={PHONE_MAX_INPUT}
                 required
               />
               <PasswordInput
@@ -263,7 +286,7 @@ export function LoginView() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 leftIcon={<Phone className="size-4" aria-hidden />}
-                maxLength={PHONE_MIN}
+                maxLength={PHONE_MAX_INPUT}
                 required
               />
               <PasswordInput
@@ -329,7 +352,7 @@ export function LoginView() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 leftIcon={<Phone className="size-4" aria-hidden />}
-                maxLength={PHONE_MIN}
+                maxLength={PHONE_MAX_INPUT}
                 required
               />
               <Button type="submit" variant="primary" fullWidth loading={busy}>

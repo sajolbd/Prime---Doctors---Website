@@ -26,11 +26,26 @@ import type {
  */
 
 // NEXT_PUBLIC_API_URL overrides the backend origin (set locally in .env.local).
-// On Vercel without it, fall back to the deployed backend so the site works
-// out of the box.
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ??
-  (process.env.VERCEL === '1' ? 'https://prime-doctors-backend.vercel.app' : 'http://localhost:4000');
+// On Vercel (including client bundles where process.env.VERCEL is undefined),
+// fall back to the deployed backend whenever not running on localhost.
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1'
+    ? 'https://prime-doctors-backend.vercel.app'
+    : process.env.VERCEL === '1'
+      ? 'https://prime-doctors-backend.vercel.app'
+      : 'http://localhost:4000')
+).replace(/\/+$/, '');
+
+export const AUTH_CHANGE_EVENT = 'pd-auth-change';
+
+function notifyAuthChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+  }
+}
 
 /**
  * Auth is dual-mode: the backend sets a cookie AND returns the JWT in the
@@ -266,6 +281,28 @@ export async function confirmAppointment(id: string): Promise<Appointment | null
 
 export const BD_PHONE_RE = /^01\d{9}$/;
 
+const BN_TO_EN_DIGITS: Record<string, string> = {
+  '০': '0',
+  '১': '1',
+  '২': '2',
+  '৩': '3',
+  '৪': '4',
+  '৫': '5',
+  '৬': '6',
+  '৭': '7',
+  '৮': '8',
+  '৯': '9',
+};
+
+/** Normalizes Bangla digits, spaces/dashes, and +880/880 prefixes into 01XXXXXXXXX. */
+export function normalizeBdPhone(input: string): string {
+  const ascii = input.replace(/[০-৯]/g, (d) => BN_TO_EN_DIGITS[d] ?? d);
+  const cleaned = ascii.replace(/[\s\-().]/g, '');
+  if (cleaned.startsWith('+880')) return cleaned.slice(3);
+  if (cleaned.startsWith('880') && cleaned.length === 13) return cleaned.slice(2);
+  return cleaned;
+}
+
 export function passwordIsValid(password: string): boolean {
   return password.length >= 6;
 }
@@ -274,35 +311,56 @@ export async function login(phone: string, password: string): Promise<DemoUser |
   return softRequest<DemoUser | null>(null, async () => {
     const data = await request<{ user: DemoUser; token?: string }>('/api/auth/login', {
       method: 'POST',
-      body: { phone, password },
+      body: { phone: normalizeBdPhone(phone), password },
     });
     if (data.token) storeToken(USER_TOKEN_KEY, data.token);
+    notifyAuthChange();
     return data.user;
   });
 }
+
+export type RegisterErrorCode =
+  | 'phone_taken'
+  | 'invalid_phone'
+  | 'invalid_name'
+  | 'invalid_password'
+  | 'unknown_error';
 
 export async function register(
   phone: string,
   name: string,
   password: string,
-): Promise<{ user: DemoUser } | { error: 'phone_taken' }> {
+): Promise<{ user: DemoUser } | { error: RegisterErrorCode }> {
   try {
     const data = await request<{ user: DemoUser; token?: string }>('/api/auth/register', {
       method: 'POST',
-      body: { phone, name, password },
+      body: { phone: normalizeBdPhone(phone), name: name.trim(), password },
     });
     if (data.token) storeToken(USER_TOKEN_KEY, data.token);
+    notifyAuthChange();
     return { user: data.user };
   } catch (error) {
-    if (error instanceof ApiError && error.code === 'phone_taken') return { error: 'phone_taken' };
-    throw error;
+    if (error instanceof ApiError) {
+      if (
+        error.code === 'phone_taken' ||
+        error.code === 'invalid_phone' ||
+        error.code === 'invalid_name' ||
+        error.code === 'invalid_password'
+      ) {
+        return { error: error.code };
+      }
+    }
+    return { error: 'unknown_error' };
   }
 }
 
 /** Demo forgot-password: false when no account exists for the number. */
 export async function requestPasswordReset(phone: string): Promise<boolean> {
   try {
-    const data = await request<{ exists: boolean }>('/api/auth/forgot', { method: 'POST', body: { phone } });
+    const data = await request<{ exists: boolean }>('/api/auth/forgot', {
+      method: 'POST',
+      body: { phone: normalizeBdPhone(phone) },
+    });
     return data.exists;
   } catch {
     return false;
@@ -312,7 +370,10 @@ export async function requestPasswordReset(phone: string): Promise<boolean> {
 /** Verifies the demo code and stores the new password. */
 export async function resetPassword(phone: string, code: string, newPassword: string): Promise<boolean> {
   try {
-    await request('/api/auth/reset', { method: 'POST', body: { phone, code, newPassword } });
+    await request('/api/auth/reset', {
+      method: 'POST',
+      body: { phone: normalizeBdPhone(phone), code, newPassword },
+    });
     return true;
   } catch {
     return false;
@@ -321,6 +382,7 @@ export async function resetPassword(phone: string, code: string, newPassword: st
 
 export async function logout(): Promise<void> {
   storeToken(USER_TOKEN_KEY, null);
+  notifyAuthChange();
   await request('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
 }
 

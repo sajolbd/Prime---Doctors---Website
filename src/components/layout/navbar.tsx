@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { LogOut, Menu, Stethoscope, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui';
-import { getCurrentUser, logout } from '@/lib/api';
+import { AUTH_CHANGE_EVENT, getCurrentUser, logout } from '@/lib/api';
 import type { DemoUser } from '@/types';
 import { LanguageToggle } from './language-toggle';
 import { ThemeToggle } from './theme-toggle';
@@ -22,7 +22,12 @@ export function Navbar() {
   const router = useRouter();
 
   useEffect(() => {
-    void getCurrentUser().then(setUser);
+    const sync = () => {
+      void getCurrentUser().then(setUser);
+    };
+    sync();
+    window.addEventListener(AUTH_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(AUTH_CHANGE_EVENT, sync);
   }, [pathname]);
 
   const links = [
